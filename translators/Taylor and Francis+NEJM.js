@@ -1,15 +1,15 @@
 {
 	"translatorID": "dac476e4-401d-430a-8571-a97c31c3b65e",
-	"translatorType": 4,
 	"label": "Taylor and Francis+NEJM",
 	"creator": "Sebastian Karcher",
 	"target": "^https?://(www\\.)?(tandfonline\\.com|nejm\\.org)/",
 	"minVersion": "3.0",
-	"maxVersion": null,
+	"maxVersion": "",
 	"priority": 100,
 	"inRepository": true,
+	"translatorType": 4,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2024-12-03 20:05:00"
+	"lastUpdated": "2026-11-04 17:14:59"
 }
 
 /*
@@ -105,8 +105,25 @@ async function scrape(doc, url = doc.location.href) {
 	var bibtexFormat = '&format=bibtex';
 	var risFormat = '&format=ris';
 
-	let bibtexText = await requestText(postUrl, { method: 'POST', body: postBody + doi + bibtexFormat });
-	let risText = await requestText(postUrl, { method: 'POST', body: postBody + doi + risFormat });
+	let headers = { Referer: url };
+
+	let bibtexText;
+	let risText;
+	// These requests can intermittently fail with a 403 for unclear reasons,
+	// but a retry might work?
+	for (let i = 0; i < 3; i++) {
+		try {
+			bibtexText = await requestText(postUrl, { method: 'POST', headers, body: postBody + doi + bibtexFormat });
+			risText = await requestText(postUrl, { method: 'POST', headers, body: postBody + doi + risFormat });
+			break;
+		}
+		catch (e) {
+			if (i == 2) {
+				throw e;
+			}
+			Zotero.debug(e);
+		}
+	}
 
 	// Z.debug(bibtexText)
 	// Y1 is online publication date

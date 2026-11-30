@@ -1,0 +1,526 @@
+Isogeometric Fluid-Structure Interaction Analysis with Applications to Arterial Blood Flow
+Y. Bazilevs 1, V. M. Calo 2, Y. Zhang 2, and T. J. R. Hughes 3
+Institute for Computational Engineering and Sciences, The University of Texas at Austin, 201 East 24th Street, 1 University Station C0200, Austin, TX 78712, USA
+Abstract
+A NURBS (non-uniform rational B-splines)-based isogeometric fluid-structure interaction formulation, coupling incompressible fluids with nonlinear elastic solids, and allowing for large structural displacements, is developed. This methodology, encompassing a very general class of applications, is applied to problems of arterial blood flow modeling and simulation. In addition, a set of procedures enabling the construction of analysis-suitable NURBS geometries directly from patient-specific imaging data is outlined. The approach is compared with representative benchmark problems, yielding very good results. Computation of a patient-specific abdominal aorta is also performed, giving qualitative agreement with computations by other researchers using similar models.
+Key words: Isogeometric analysis, NURBS, fluid-structure interaction, vascular modeling, Navier-Stokes equations, elastic arterial wall, mesh movement, blood flow
+1 Graduate Research Assistant 2 Postoctoral Fellow 3 Professor of Aerospace Engineering and Engineering Mechanics, Computational and Applied Mathematics Chair III
+
+
+Contents
+1 Introduction 2
+2 Formulation of the fluid-structure interaction problem 3
+2.1 The fluid problem 5
+2.2 The solid problem 5
+2.3 Motion of the fluid subdomain problem 7
+2.4 The coupled problem 8
+3 Isogeometric analysis and construction of vascular models 10
+3.1 A brief review of isogeometric analysis employing NURBS 10
+3.2 Construction of vascular models for isogeometric analysis 13
+4 Numerical examples 14
+4.1 Wave propagation in an elastic tube 14
+4.2 Blood flow in an idealized aneurysm 19
+4.3 Patient-specific abdominal aorta 23
+5 Conclusions and future work 24
+1 Introduction
+Isogeometric Analysis based on NURBS (non-uniform rational B-splines) was first introduced in [24] as an attempt to improve on and generalize the standard finite element method. Further study of isogeometric analysis showed that results superior to standard finite elements are obtained in the context of structural vibrations [7]. Mathematical analysis of the isogeometric approach was performed in [2]. Optimal approximation estimates in p, the polynomial order used to define NURBS functions, were obtained for h-refined meshes. Stability and optimal convergence was proved mathematically and verified numerically for problems of compressible and incompressible elasticity, Stokes flow, and scalar advection-diffusion. In this paper, isogeometric analysis is applied to fluid-structure interaction (FSI) problems with particular emphasis on arterial modeling and blood flow. It is believed that the ability of NURBS to accurately represent smooth exact geometries, that are natural for arterial systems, but unattainable in the faceted finite-element representation,
+2
+
+
+and the high order of approximation of NURBS, should render fluid and structural computations more physiologically realistic.
+Initial attempts to simulate blood flow in arteries made use of simplified geometries. This approach had limited applicability because of its inability to represent complex flow phenomena occurring in real blood vessels. The concept of patient-specific cardiovascular modeling was first established in [39], where real-life geometries were used to simulate blood flow. This opened the door for designing predictive tools for vascular modeling and treatment planning. Dramatic improvements in the computational results were observed in [39], yet the blood vessel wall was treated as being rigid. As was shown earlier, for example with the flexible and rigid wall computations [46–49], the rigid wall assumption precludes pressure wave propagation and overestimates wall shear stress. There exists a variety of methods to include the effect of the moving wall in computations, the most prevalent being the arbitrary Lagrangian-Eulerian (ALE) approach. For a general discussion of ALE, the reader is referred to [8–10, 22, 29] and references therein. Applications of ALE to hemodynamics are discussed in [12, 15, 16, 31] and references therein. Some of the other techniques include the coupled momentum method [14], the immersed finite element method [54], and the space-time finite element method [40–42].
+This work adopts the ALE framework. The arterial wall is treated as a nonlinear elastic solid in the Lagrangian description governed by the equations of elastodynamics. Blood is assumed to be a Newtonian viscous fluid governed by the incompressible Navier-Stokes equations written in the ALE form. The fluid velocity is set equal to the velocity of the solid at the fluid-solid interface. The coupled FSI problem is written in a variational form such that the stress compatibility condition at the fluid-solid interface is enforced weakly. The ALE equations require the specification of the fluid region motion. This motion is found by solving an auxiliary static linear-elastic boundary-value problem for which the fluid-solid boundary displacement acts as a Dirichlet boundary condition (see, e.g., [26]).
+In section 1 we formulate the FSI problem mathematically at the continuous level and give some discussion of spatial discretization and time integration. In section 2 we give a brief review of the isogeometric analysis framework based on NURBS. In section 3 we give an overview of patient-specific vascular model construction for use in NURBS-based isogeometric analysis. In section 4 we present two benchmark problems and flow in a patient-specific abdominal aorta. In section 5 we draw conclusions and give a summary of planned future work.
+2 Formulation of the fluid-structure interaction problem
+In this section we present the formulation of the fluid-structure interaction problem. We begin by introducing notation. Let Ω0 ∈ Rd, d = 2, 3, open and bounded, be the
+3
+
+
+initial or the reference configuration. Let Ωt ∈ Rd, open and bounded, represent the current configuration, namely Ωt is the image of Ω0 under the motion x = x(X, t) with X ∈ Ω0, and t ∈ (0, T ), the time interval of interest. In what follows, x will be referred to as current coordinates, and X as reference coordinates. Note that x(X, 0) = X. The domain Ω0 admits a decomposition
+Ω0 = Ωf
+0 ∪ Ωs
+0, (1)
+where Ωf
+0 is a subset of Ω0 occupied by the fluid, and Ωs
+0 is a subset of Ω0 occupied by the solid. The decomposition is non-overlapping, that is
+Ωf
+0 ∩ Ωs
+0 = ∅. (2)
+Likewise,
+Ωt = Ωf
+t ∪ Ωs
+t , (3)
+with
+Ωf
+t ∩ Ωs
+t = ∅. (4)
+Let Γfs
+0 denote the boundary between the fluid and the solid regions in the initial
+configuration, and, analogously, let Γfs
+t be its counterpart in the current configuration. The above setup is illustrated in Figure 1. It is important to emphasize that the motion of the fluid domain is not the particle motion of the fluid. It does, however, conform to the particle motion of the arterial wall. That is, the Lagrangian description is adopted for the artery wall.
+Ωf
+0
+Ωs
+0
+Γf s
+0
+Ωf
+t
+Ωs
+t
+Γf s
+t
+x(X, t)
+Fig. 1. Abstract setting for the fluid-structure interaction problem. Depiction of the initial and the current configurations related through the ALE mapping. The initial configuration also serves as the reference configuration.
+4
+
+
+2.1 The fluid problem
+In this section we give a weak formulation of the incompressible Navier-Stokes fluid in the ALE description. Let Vf = Vf (Ωf
+t ) denote the trial solution space of
+velocities and pressures and let Wf = Wf (Ωf
+t ) denote the trial weighting space for the momentum and continuity equations. Let {v, p} denote the particle velocitypressure pair and {wf , qf } the weighting functions for the momentum and continuity equations. Let δ denote the displacement of the fluid region with respect to the initial configuration and ∂δ
+∂t be its velocity. Note that, unless the Lagrangian
+description is utilized in the fluid domain, ∂δ
+∂t 6= v. We also assume that the fluid
+particle velocity field satisfies the boundary condition, v = gf on Γf,D
+t , the Dirichlet part of the fluid boundary. The variational formulation is stated as follows:
+Find {v, p} ∈ Vf such that ∀{wf , qf } ∈ Wf ,
+Bf ({wf , qf }, {v, p}; ∂δ
+∂t ) = F f ({wf , qf }) (5)
+where
+Bf ({wf , qf }, {v, p}; ∂δ
+∂t ) =
+(
+wf , ρf ∂v
+∂t
+)
+Ωf
+t
++
+(
+wf , ρf (v − ∂δ
+∂t ) · ∇xv
+)
+Ωf
+t
+(6)
++(qf , ∇x · v)Ωf
+t − (∇x · wf , p)Ωf
+t+
+(
+∇s
+xwf , 2μf ∇s
+xv
+)
+Ωf
+t
+,
+and
+F f ({wf , qf }) = (wf , ρf f f )Ωf
+t + (wf , hf )Γf,N
+t . (7)
+The above equations are written over the current configuration, and (·, ·) defines the corresponding L2 inner product. The subscript x on the partial derivative operators
+indicates that the derivatives are taken with respect to the current coordinates x.
+Γf,N
+t is the Neumann part of the fluid domain boundary, hf is the boundary traction
+vector, f f is the body force per unit mass, and ρf and μf are the density and the dynamic viscosity of the fluid, respectively.
+2.2 The solid problem
+This section gives a weak formulation of the hyperelastic nonlinear solid in the Lagrangian description. Let Vs = Vs(Ωs
+0) denote the trial solution space for displacements and let Ws = Ws(Ωs
+0) denote the trial weighting space for the linear momentum equations. Let u denote the displacement of the solid body with respect
+5
+
+
+to the initial configuration and let ws be the weighting function for the momentum equation. We also assume that the displacement satisfies the boundary condition, u = gs on Γs,D
+0 , the Dirichlet part of the solid domain boundary. The variational formulation is stated as follows:
+Find u ∈ Vs such that ∀ws ∈ Ws,
+Bs(ws, u) = F s(ws) (8)
+where
+Bs(ws, u) =
+(
+ws, ρs
+0
+∂2u ∂t2
+)
+Ωs
+0
++ (∇X ws, F S)Ωs
+0 , (9)
+and
+F s(ws) = (ws, ρs
+0f s)Ωs
+0 + (ws, hs)Γs,N
+0 . (10)
+The above relations are written over the reference configuration. The subscript X on the partial derivative operators indicates that the derivatives are taken with respect to the material coordinates X. Γs,N
+0 is the Neumann part of the solid boundary, hs is the boundary traction vector, ρ0
+s is the density of the solid in the initial con
+figuration, and f s is the body force per unit mass. The displacement u is defined as
+u = x − X, (11)
+F is the deformation gradient
+F = ∂x
+∂X = I + ∂u
+∂X , (12)
+and S is the second Piola-Kirchhoff stress tensor. We consider the St.Venant-Kirchhoff constitutive relation:
+S = C : E, (13)
+where
+E=1
+2 (F T F − I), (14)
+C = λsI ⊗ I + 2μs(III − 1
+3 I ⊗ I), (15)
+Iijkl = 1
+2 (δikδjl + δilδjk), (16)
+6
+
+
+E is the Green-Lagrange strain tensor, δij is the Kronecker delta, and λs and μs are the Lame ́ constants. Note that the fourth-order elastic tensor C is assumed constant in this model.
+The St. Venant-Kirchhoff model is not without shortcomings. It exhibits a seemingly spurious material instability under states of strong compression. However this is not felt to be important in the present applications. The essential point is that it represents an objective generalization of the linear isotropic theory to the nonlinear case. Of course, there is no physical justification of the model beyond the linear strain regime.
+2.3 Motion of the fluid subdomain problem
+This section gives a weak formulation of the motion of the fluid subdomain. Partial differential equations of linear elastostatics subject to Dirichlet boundary conditions coming from the displacements of the solid region define the ALE mapping x(X, t) on the fluid domain. This construction, which is by no means unique, imposes sufficient regularity on the ALE mapping so as to make the fluid problem (5) well-posed. For precise conditions on the regularity of the ALE map, see Nobile [31]. In the discrete setting, the fluid subdomain motion problem is referred to as “mesh moving.”
+Let Vm = Vm(Ωf
+t ) denote the trial solution space of displacements and let Wm =
+W m (Ωf
+t ) denote the weighting space for the “elastic equilibrium” equations. Let δ denote the displacement of the fluid domain from its initial configuration and let wm be the weighting function for the linear momentum equations governing the motion of the fluid subdomain. Let Ωt ̃ be the configuration of Ω0 at t ̃ < t. We think of this as a “nearby” configuration that in numerical computations will typi
+cally represent the final configuration of the previous time step. Then, let δ ̃ be the displacement of the reference domain at time t ̃. The variational formulation of the problem is stated as follows:
+Find δ ∈ Vm such that ∀wm ∈ Wm,
+Bm(wm, δ) = 0, (17)
+subject to
+δ |Γfs
+t = u ◦ x−1|Γfs
+t , (18)
+and
+wm |Γfs
+t = 0, (19)
+7
+
+
+where
+Bm(wm, δ) =
+(
+∇s
+xwm, 2μm∇s
+x(δ − δ ̃) + λm∇x · (δ − δ ̃)
+)
+Ωf
+t
+. (20)
+The above relations are written over the current configuration. The subscript x on the partial derivative operators indicates that the derivatives are taken with respect to the current coordinates x. Constants μm and λm are the Lame ́ parameters of the linear elastic model characterizing the motion of the fluid region. Their choice at the continuous level should be such that the problem (17) is well-posed. In the discrete setting they should be selected such that the fluid mesh quality is preserved for as long as possible. In particular, mesh quality can be preserved by dividing the elastic coefficients by the Jacobian of the element mapping, effectively increasing the stiffness of the smaller elements [43], which are typically placed at fluid-solid interfaces. For advanced mesh moving techniques see [37, 38]. Parts of the boundary of the fluid region may also have motion prescribed to them independent of the motion of the solid region. This is handled in a standard way as a Dirichlet boundary condition. The remainder of the fluid region boundary is subjected to a “zero stress” boundary condition.
+2.4 The coupled problem
+In this section we present the coupled FSI problem, which is based on the individual subproblems introduced in previous sections of this paper. The variational formulation for the coupled problem is stated as:
+Find {v, p} ∈ Vf , u ∈ Vs, and δ ∈ Vm such that ∀{wf , qf } ∈ Wf , ∀ws ∈ Ws, and ∀wm ∈ Wm,
+Bf ({wf , qf }, {v, p}; ∂δ
+∂t ) − F f ({wf , qf }) +
+Bs(ws, u) − F s(ws) + Bm(wm, δ) = 0. (21)
+The following auxiliary relations hold in the sense of traces:
+v |Γf s
+t = ∂u
+∂t ◦ x−1|Γfs
+t , (22)
+δ |Γfs
+t = u ◦ x−1|Γfs
+t , (23)
+wf |Γfs
+t = ws ◦ x−1|Γfs
+t , (24)
+8
+
+
+and
+wm |Γfs
+t = 0. (25)
+Relationship (22), the kinematic constraint, equates the fluid velocity with that of the solid at the fluid-solid boundary. Equation (24) leads to the compatibility of stresses at the fluid-solid interface. Relations (23) and (25) indicate that the fluid region motion is driven by the displacement of the fluid-solid boundary acting as a Dirichlet boundary condition for the fluid motion subdomain problem.
+Spatial discretization of the coupled problem (21) makes use of isogeometric analysis based on NURBS, an alternative approach to standard finite elements, proposed in Hughes, Cottrell, and Bazilevs [24]. Isogeometric analysis is briefly reviewed in the next section. Galerkin’s method is employed for the structural and the fluid subdomain motion parts of the formulation, while a residual-based multiscale method, given in Calo [5], and Hughes, Calo, and Scovazzi [23], is used for the fluid equations. The class of residual-based multiscale methods may be thought of as stabilized methods, such as SUPG (see Brooks and Hughes [4]), extended to the nonlinear realm.
+The resultant semi-discrete equations are advanced in time using the generalizedα algorithm proposed by Chung and Hulbert [6] for the equations of structural mechanics and extended to the equations of fluid mechanics by Jansen, Whiting, and Hulbert [25]. The generalized-α method embodies a family of second-order time integrators with strict control over high frequency dissipation. In the context of fluid-structure interaction, the generalized-α method was applied to the coupling of the linearized Euler equations with a nonlinear structure in one spatial dimension by Kuhl, Hulshoff, and de Borst [28].
+The kinematic constraint (22) is enforced strongly by requiring basis functions to be C0-continuous across the fluid-solid interface. Alternatively, this constraint may be enforced weakly by appropriately modifying the discrete formulation (see Bazilevs and Hughes [3]).
+The coupled nonlinear system is solved monolithically, that is, the fluid, the structural, and the mesh solution increments in the Newton iteration are obtained simultaneously. The effect of the structural and the mesh motion on the fluid equations is included in the left-hand-side matrix for robustness. The coupled system is solved iteratively by the GMRES procedure [34] with simple diagonal scaling. More sophisticated preconditioning strategies are under current investigation. For a description of different solution strategies for FSI equation systems see [44].
+9
+
+
+3 Isogeometric analysis and construction of vascular models
+3.1 A brief review of isogeometric analysis employing NURBS
+This section gives a very brief overview of isogeometric analysis based on NURBS. A more detailed description of the isogeometric approach may be found in [7, 24]. For an introductory text on NURBS, see Rogers [33], while a more detailed treatment is given in the book of Piegl and Tiller [32]. Mathematical theory of isogeometric analysis for h-refined meshes may be found in the recent work of Bazilevs et al. [2].
+3.1.1 One-dimensional B-splines
+A B-spline basis is comprised of piece-wise polynomials joined with prescribed continuity. In order to define a B-spline basis of polynomial order p in one dimension one needs the notion of a knot vector. A knot vector in one dimension is a set of coordinates in the parametric space, written as Ξ = {ξ1, ξ2, ..., ξn+p+1}, where i is the knot index, i = 1, 2, ..., n + p + 1, ξi ∈ [0, 1] is the ith knot, and n is the total number of basis functions. A knot vector is said to be open if its first and last knots are repeated p + 1 times. Basis functions formed from an open knot vector are interpolatory at the end points of the parametric interval, but they are not, in general, interpolatory at the interior knots.
+Given Ξ and p, B-spline basis functions are defined recursively starting with piecewise constants (p = 0) :
+Bi,0(ξ) =
+
+ 
+ 
+1 if ξi ≤ ξ < ξi+1,
+0 otherwise.
+(26)
+For p = 1, 2, 3, ..., they are defined by
+Bi,p(ξ) = ξ − ξi
+ξi+p − ξi
+Bi,p−1(ξ) + ξi+p+1 − ξ
+ξi+p+1 − ξi+1
+Bi+1,p−1(ξ). (27)
+Basis functions of order p have p − 1 continuous derivatives at knots. If a knot is repeated k times, then the number of continuous derivatives decreases by k. When the multiplicity of a knot is exactly p, the basis function is interpolatory. Basis functions form a partition of unity, each one is compactly supported on the interval [ξi, ξi+p+1], and they are point-wise non-negative. These properties are important and make these functions attractive for use in analysis.
+10
+
+
+3.1.2 Multi-dimensional B-splines and geometrical objects
+Let α be a positive integer such that 1 ≤ α ≤ d, where d is the number of space dimensions. Given α knot vectors Ξγ,pγ , γ = 1, . . . , α, multi-dimensional B-splines are constructed by taking tensor products of their one-dimensional counterparts:
+Bi1,...,iα(ξ1, . . . , ξα) = ⊗α
+γ=1Biγ,pγ (ξγ). (28)
+B-spline functions are defined on a parametric domain (0, 1)α, and pγ is the polynomial order in the parametric direction γ.
+Objects of B-spline geometry can be most generally characterized as unions of patches in Rd. A patch is an image under a mapping of the parametric interval (0, 1)α, expressed as a linear combination of spline basis functions (28) and points in Rd, that is,
+Ω = {F(ξ) | ξ ∈ (0, 1)α}, (29)
+F(ξ) =
+∑
+i∈I
+CiBi(ξ),
+where I is the index set
+I = {i = (i1, . . . , iα) ∈ Nα | 1 ≤ iγ ≤ nγ + pγ + 1}, (30)
+Ω represents an object and the C’s are the so-called control points. Various geometrical objects may be obtained by varying α, namely: the case of α = 1 corresponds to a B-spline curve, α = 2 generates a B-spline surface, and a B-spline solid is obtained by setting α = 3. A piece-wise linear interpolation of the control points for curves, and a piece-wise multi-linear interpolation of the control points for surfaces and solids is called a control mesh.
+3.1.3 NURBS functions and geometry
+The geometric framework based on B-splines is limited in that basic elements of engineering design, such as exact circles, ellipses, and other conic sections cannot be obtained by using B-spline functions alone. NURBS were devised to overcome this shortcoming. NURBS geometrical objects in Rd are precisely projective trans
+11
+
+
+formations of B-spline geometrical objects in Rd+1 (see Farin [11]), that is,
+Ω = {F(ξ) | ξ ∈ (0, 1)α},
+F(ξ) = P(
+∑
+i∈I
+{ ˆCi, wi}Bi(ξ)) =
+∑
+i∈I
+(
+ˆCi
+wi
+)( wiBi(ξ)
+∑
+j∈I wjBj(ξ) ) =
+∑
+i∈I
+Ci
+wiBi(ξ)
+w(ξ) =
+∑
+i∈I
+CiRi(ξ). (31)
+In the above ˆCi, Ci are in Rd, wi ∈ R, strictly positive, is the weight, and w(ξ) =
+∑
+i∈I wiBi(ξ) is the weighting function. The weighting function is defined on the geometry and stays unchanged throughout the refinement process. The last line of (31) defines NURBS basis functions {Ri}i∈I:
+Ri(ξ) = wiBi(ξ)
+w(ξ) . (32)
+It is important to note that while a B-spline basis depends only on the structure of the knot vector, construction of a NURBS basis requires information about the geometry. Multi-dimensional NURBS basis functions are no longer tensor products of one-dimensional entities, in contrast with B-splines. Properties such as partition of unity, positivity, and compact support are retained for NURBS bases. Continuity of NURBS functions is also the same as that of B-splines.
+3.1.4 Analysis framework based on NURBS
+Isogeometric analysis framework consists of the following items and features:
+(1) A physical domain consists of a union of patches, each defined as an image of the parametric space as
+Ω = {F(ξ) | ξ ∈ (0, 1)α} (33)
+(2) A mesh for a NURBS patch is defined by the union of NURBS elements, denoted by K, each one being an image under a NURBS map of a knot span in the parametric space
+K = {F(ξ) | ξ ∈ Q = ⊗α
+γ=1(ξiγ,γ, ξiγ+miγ ,γ)}. (34)
+where miγ is the multiplicity of knot ξiγ,γ. (3) The basis for the solution space in the physical domain is defined through a composite mapping as follows:
+Ni = Ri ◦ F−1, i ∈ I. (35)
+12
+
+
+This definition gives the isoparametric construction [21], that is, the fields in question (e.g., displacement, velocity, temperature, etc.) are represented in terms of the same basis functions as the geometry. Coefficients of the basis functions, or control variables, are the degrees-of-freedom of the discrete system. The isoparametric approach is most convenient for applications involving Lagrangian and ALE descriptions of continuous media where geometry is constantly updated as the physical system evolves in time. (4) Boundaries of NURBS geometrical objects are themselves lower dimensions NURBS objects (e.g., a NURBS solid is bounded by NURBS surfaces, which, in turn, are bounded by NURBS curves). As a result, the easiest way to set Dirichlet boundary conditions on a patch face is to constrain control variables that correspond to that face. Interpolation or projection needs to be employed in cases when the prescribed function is not in the discrete space. This amounts to “strong” satisfaction of the boundary conditions. An alternative formulation of Dirichlet conditions can be based on “weak” satisfaction, a standard feature of the discontinuous Galerkin method. Neumann boundary conditions are satisfied as in the standard finite element method. (5) Mesh refinement strategies are developed from a combination of knot insertion and order elevation techniques. These enable analogues of classical hrefinement and p-refinement methods, and the new possibility of k-refinement. Details of refinement algorithms may be found in [24].
+3.2 Construction of vascular models for isogeometric analysis
+Fig. 2. Stages 3 and 4 of the patient-specific cardiovascular model construction for isogeometric analysis. Left: depiction of a cross-section surface template. Cross-section surface is bounded by a closed quadratic NURBS curve defined in terms of the control polygon consisting of 16 points. Middle: arterial path identified by skeletonization. Right: solid NURBS geometry, ready for refinement and analysis.
+Construction of patient-specific models for isogeometric analysis is a process in
+13
+
+
+volving four stages, described below.
+(1) In scanned Computed Tomography (CT), or Magnetic Resonance Imaging (MRI), of patient-specific data, intensity contrast may not be sufficiently sharp, images are often “noisy”, and the luminal surface is frequently blurred. As a result, preprocessing of of the CT/MRI data is necessary to improve its quality. Techniques such as contrast enhancement [53], filtering [1], classification [45], and segmentation [52] are employed for this purpose. (2) The blood vessel surface model can then be constructed from preprocessed imaging data using isocontouring methods. The two main isocontouring methods, that make use of imaging data, are: primal contouring or marching cubes [30], and dual contouring [27]. The latter is chosen in this work for isosurface extraction, as it tends to generate control meshes possessing better aspect ratios. In some cases geometric editing is required to remove unnecessary components and features. Once the luminal surface is identified, skeletonization technique [17] is employed in order to find paths. (3) We have developed a skeleton-based sweeping method to construct hexahedral NURBS control meshes for blood vessels [55]. The template faceted control polygon of a circle, projected onto the true surface, is swept along the arterial path to create a quadrilateral surface control mesh for a given arterial branch. Arterial branches are also arranged in a hierarchy, ranging from the largest to the smallest. Different cross-section templates are applied to different branches in the hierarchy. Templates for various branch intersections, such as bifurcations and trifurcations, are also worked out and applied on a case-by-case basis. See [55] for details. (4) Finally, solid NURBS meshes are constructed by filling in the volumes radially from the outer surface inward. Arterial wall meshes are obtained by extending the outer surface in the normal direction by a user-prescribed amount.
+Stages 3 and 4 of the process are demonstrated on a simple example in Figure 2.
+4 Numerical examples
+In all the examples, the wall is modeled by two elements and four C1-continuous second order basis functions through the thickness. See [24] for further details regarding modeling of shell-like structures as solids.
+4.1 Wave propagation in an elastic tube
+Our first test case, taken from Greenshields and Weller [18], deals with wave propagation in a fluid-filled elastic tube. In this example the tube length is L = 10 cm,
+14
+
+
+Fig. 3. Wave propagation in a fluid-filled elastic tube problem setup. H(t) is the heaviside function.
+its inner radius is Ri = 1 cm, and its outer radius is Ro = 1.2 cm. The solid region is enclosed between Ri and Ro while the fluid occupies the rest of the tube. The problem setup and boundary conditions are illustrated in Figure 3. Material properties representative of blood flow in arteries are defined as follows: the density of the solid is ρs = 1 g
+cm3 , and Young’s modulus and Poisson’s ratio are E = 107 dyn
+cm2
+and ν = 0.3, respectively. The fluid density is also ρf = 1 g
+cm3 , and its viscosity is
+μf = 0.04 g
+cm s .
+The computational mesh, consisting of 6,080 quadratic NURBS elements, is shown in Figure 4. At t = 0 a step change in pressure is applied at the fluid inflow boundary to the system that is initially at rest (all initial fields are zero). The pulse causes a pressure wave to propagate down the tube. Figure 5 presents snapshots of fluid pressure at various times. Four radial cuts are shown on each of the plots to demonstrate that the computed solution is pointwise axisymmetric. For visualization purposes, pressure in the solid region is set to zero to create a sharp contrast at the fluid-solid interface. As a result, radial wall displacement, which is on the order of 5%, is visible in the figure.
+Figure 6a shows the outer wall displacement, while Figure 6b shows the centerline fluid pressure at various times. Isogeometric results are compared with reference computations of Greenshields and Weller [18], who employed a small-strain, smalldisplacement formulation of the solid. Discrepancies between results are assumed attributable to the fully nonlinear model used in the present study versus the linear model utilized in [18]. Nevertheless, results are in fairly good agreement with the reference computations, as well as with the Joukowsky solution (see Greenshields and Weller [18] for details). These observations provide tentative confirmation that
+15
+
+
+Fig. 4. Wave propagation in a fluid-filled elastic tube mesh consisting of 6,080 NURBS elements.
+the coupled momentum method for hemodynamics, proposed by Figueroa et al. [14], in which the fluid and the structure exhibit strong coupling, but the geometry stays fixed at a reference configuration, is an adequate description for blood flow calculations.
+16
+
+
+t = 1.6ms t = 2.8ms
+t = 4.0ms t = 5.2ms
+t = 6.4ms t = 7.6ms
+Fig. 5. Wave propagation in a fluid-filled elastic tube. Contours of fluid pressure at various radial slices. Solution remains pointwise axisymmetric
+17
+
+
+0 1 2 3 4 5 6 7 8 9 10
+−0.005
+0
+0.005
+0.01
+0.015
+0.02
+0.025
+0.03
+0.035
+0.04
+0.045
+Distance along tube (cm)
+Radial displacement (cm)
+Isogeometric
+Greenshields &
+Weller
+t=1.6ms
+t=3.2ms
+t=6.4ms
+t=8.0ms
+t=4.8ms
+(a)
+0 1 2 3 4 5 6 7 8 9 10
+−1
+0
+1
+2
+3
+4
+5
+6
+7
+x 104
+Distance along tube (cm)
+Centerline pressure (dyn/cm2)
+Isogeometric
+Greenshields &
+Weller
+t=1.6ms
+t=3.2ms
+t=4.8ms
+t=6.4ms
+t=8.0ms
+(b)
+Fig. 6. Wave propagation in a fluid-filled elastic tube. (a) Outer wall radial displacement. (b) Centerline pressure. Computational results of Greenshields and Weller [18] are plotted for comparison.
+18
+
+
+4.2 Blood flow in an idealized aneurysm
+Fig. 7. Idealized aneurysm problem setup.
+In this test case, taken from [13, 35], we examine pulsatile flow in an idealized aneurysm. The problem setup is shown in Figure 7. A time-periodic velocity waveform, specified at the inflow plane, is parabolically distributed over the circular surface. The period of the wave, T , is 0.84s. The domains proximal and distal to the aneurysm region are assumed to have rigid walls, while the aneurysm wall is elastic. The density of the solid, its Young’s modulus, and Poisson’s ratio are ρs = 1.2 g
+cm3 , E = 6 × 106 dyn
+cm2 , and ν = 0.3, respectively. The fluid density and dy
+namic viscosity are ρf = 1.012 g
+cm3 and μf = 0.035 g
+cm s , respectively. A resistance
+boundary condition is applied at the outflow. The value of the resistance constant is CR = 300 dyn s
+cm5 . For implementation of boundary conditions employing various
+pressure-flow relationships, see Heywood et al. [19] and Vignon et al. [50]. The mesh, consisting of 14,630 quadratic NURBS elements, is shown in Figure 8.
+Figure 9 shows velocity vectors superimposed on the axial velocity contours in the aneurysm region at different times. A 135◦ “pie” slice was cut out of the domain in order to exhibit the flow features. Distensibility of the wall contributes significantly to the unsteadiness of the flow. Nevertheless, the flow remains axisymmetric, as may be discerned from symmetry of the velocity vectors. As in the previous example, no axisymmetry in the solution is assumed at the outset. It should be noted that the peak Reynolds number, estimated to be about 1,400-1,500 based on the largest
+19
+
+
+Fig. 8. Idealized aneurysm mesh consisting of 14,630 NURBS elements.
+diameter, is close to the transitional value for circular pipe flow (see, e.g., White [51]). Thus, relatively small perturbations in the geometry and/or flow conditions may lead to much more complex, unsteady solutions. Figure 10 shows the inflow and outflow waveforms. Note the outflow lags the inflow due to the distensibility of the aneurysm wall. This well-known phenomenon was also observed in the computations of Figueroa et al. [14]. Figure 10 also shows reference results from [13, 35]. The agreement is excellent despite the differences in the wall models (a nonlinear shell was used in [13, 35]).
+20
+
+
+t ≈ 0T t ≈ 1
+5T
+t≈ 2
+5T t ≈ 3
+4T
+Fig. 9. Idealized aneurysm. Velocity vectors superimposed on axial velocity contours at various times. Top right and bottom left correspond to the systolic and diastolic phases, respectively. Note that the flow is axisymmetric.
+21
+
+
+0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9
+−40
+−20
+0
+20
+40
+60
+80
+100
+120
+Time (s)
+Flowrate (cm3/s)
+Inflow
+Outflow, Fernandez et al.
+Outflow, Isogeometric
+Fig. 10. Idealized aneurysm. Inflow and outflow waveforms. Notice the time lag attributable to the distensibility of the wall.
+22
+
+
+4.3 Patient-specific abdominal aorta
+Fig. 11. Patient-specific abdominal aorta geometry.
+We present fluid-structure interaction calculations of a patient-specific abdominal aorta for a healthy over-55 volunteer obtained from 64-slice CT angiography. The geometrical model, which contains most major branches of a typical abdominal aorta, is shown in Figure 11. The inferior mesenteric artery was not clearly captured in the imaging and was omitted in the geometrical model. The fluid properties are: ρf = 1.06 g
+cm3 , μf = 0.04 g
+cm s. The solid is characterized by the density ρs = 1 g
+cm3 ,
+Young’s modulus, E = 4.144 × 106 dyn
+cm2 , and Poisson’s ratio, ν = 0.4. A periodic
+flow waveform, with period T = 1.05s, is applied at the inlet of the aorta, while resistance boundary conditions are applied at all outlets. The solid is fixed at the inlet and at all outlets. Material and flow rate data, as well as resistance values are taken from Figueroa et al. [14], with the following exception. Poisson’s ratio is taken to be 0.4, not 0.5 as in [14], as the latter is not allowed in the pure displacement formulation of an elastic solid. Wall thickness for this model is taken to be 15% of the nominal radius of each cross-section of the fluid domain model. The computational mesh, consisting of 52,420 quadratic NURBS elements, is shown in Figure 12.
+Figure 13 shows velocity isosurfaces plotted on the current configuration of the geometry at various times during the cardiac cycle. The flow appears to be fully three-dimensional and unsteady, with most of the unsteadiness occurring in late diastole. Figure 14 shows the distribution of flow among the branches. As in the previous example, the outflow lags the inflow due to the distensibility of the arterial wall. Although perfect matching with [14] cannot be expected because the geometry and analysis models are different, the overall flow distribution and the
+23
+
+
+Fig. 12. Patient-specific abdominal aorta mesh consisting of 52,420 quadratic NURBS elements.
+time lag are in qualitative agreement.
+5 Conclusions and future work
+We have developed a NURBS-based isogeometric fluid-structure interaction capability coupling incompressible fluids with nonlinear elastic solids and allowing for large structural displacements, and applied it to problems of arterial blood flow. We have also developed a set of procedures allowing us to construct analysis-suitable NURBS geometries directly from patient-specific imaging data. The new approach is evaluated on two benchmark problems and applied to the fluid-structure interaction of a patient-specific abdominal aorta. Very good results are obtained for the benchmark computations and the results for our patient-specific model are in qualitative agreement with the results of Figueroa et al. [14] for a patient-specific model.
+Future developments will address extensions to hyperelastic materials with anisotropy and viscoelasticity (see, e.g., [20, 36]), which are capable of representing more physically realistic behavior of the arterial wall. Solid incompressibility and near
+24
+
+
+t ≈ 1/5T t ≈ 2/5T
+t ≈ 3/5T t ≈ 4/5T
+Fig. 13. Patient-specific abdominal aorta. Isosurfaces of the velocity magnitude plotted on the deformed geometry at various times.
+incompressibility will be dealt with by means of a mixed formulation employing displacement and pressure. Comparisons with standard finite elements are also planned.
+25
+
+
+Fig. 14. Patient-specific abdominal aorta. Inlet and outlet flow waveforms. Flowrates (cm3/s) versus time (s).
+26
+
+
+Acknowledgments
+Y. Zhang was partially supported by the J.T. Oden ICES Postdoctoral Fellowship at the Institute for Computational Engineering and Sciences. This support is gratefully acknowledged. We would also like to thank Miguel Fernandez of INRIA for providing us with data for the idealized aneurysm as well as for his valuable comments and suggestions.
+References
+[1] C. Bajaj, Q. Wu, and G. Xu. Level set based volumetric anisotropic diffusion. 2003. ICES Report 03-10, UT Austin. [2] Y. Bazilevs, L. Beirao da Veiga, J.A. Cottrell, T.J.R. Hughes, and G. Sangalli. Isogeometric analysis: Approximation, stability and error estimates for h-refined meshes. Mathematical Models and Methods in Applied Sciences, 2006. In press, available as ICES Report 06-04, UT Austin. [3] Y. Bazilevs and T.J.R. Hughes. Weak imposition of Dirichlet boundary conditions in fluid mechanics. Computers and Fluids, 2006. In press, published online. [4] A. N. Brooks and T. J. R. Hughes. Streamline upwind / Petrov-Galerkin formulations for convection dominated flows with particular emphasis on the incompressible Navier-Stokes equations. Computer Methods in Applied Mechanics and Engineering, 32:199–259, 1982. [5] V.M. Calo. Residual-based Multiscale Turbulence Modeling: Finite Volume Simulation of Bypass Transistion. PhD thesis, Department of Civil and Environmental Engineering, Stanford University, 2004. [6] J. Chung and G. M. Hulbert. A time integration algorithm for structural dynamics with improved numerical dissipation: The generalized-α method. Journal of Applied Mechanics, 60:371–75, 1993.
+[7] J.A. Cottrell, A. Reali, Y. Bazilevs, and T.J.R. Hughes. Isogeometric analysis of structural vibrations. Computer Methods in Applied Mechanics and Engineering, 2005. In press, available as ICES Report 05-27, UT Austin. [8] J. Donea, S. Giuliani, and J. P. Halleux. An arbitrary Lagrangian-Eulerian finite element method for transient dynamics fluid-structure interactions. Computer Methods in Applied Mechanics and Engineering, 33:689–723, 1982.
+[9] C. Farhat and P. Geuzaine. Design and analysis of robust ALE timeintegrators for the solution of unsteady flow problems on moving grids. Computer Methods in Applied Mechanics and Engineering, 193:4073–4095, 2004. [10] C. Farhat, P. Geuzaine, and C. Grandmont. The discrete geometric conservation law and the nonlinear stability of ALE schemes for the solution of flow problems on moving grids. Journal of Computational Physics, 174(2):669– 694, 2001.
+27
+
+
+[11] G.E. Farin. NURBS Curves and Surfaces: From Projective Geometry to Practical Use. A. K. Peters, Ltd., Natick, MA, 1995. [12] M.A. Fernandez and M. Moubachir. A Newton method using exact jacobians for solving fluid-structure coupling. Computers and Structures, 83:127–142, 2005. [13] M.A. Fernandez and A.-V. Salsac. Numerical investigation of the effects of the wall compliance on the wall shear stress distribution in abdominal aortic aneurisms. 2006. In preparation. [14] A. Figueroa, I.E. Vignon-Clementel, K.E. Jansen, T.J.R. Hughes, and C.A. Taylor. A coupled momentum method for modeling blood flow in threedimensional deformable arteries. Computer Methods in Applied Mechanics and Engineering, 2005. In press.
+[15] L. Formaggia, J.-F. Gerbeau, F. Nobile, and A. Quarteroni. On the coupling of 3D and 1D Navier-Stokes equations for flow problems in compliant vessels. Computer Methods in Applied Mechanics and Engineering, 191:561– 582, 2001. [16] J.-F. Gerbeau, M. Vidrascu, and P. Frey. Fluid-structure interaction in blood flows on geometries based on medical images. Computers and Structures, 83:155–165, 2005. [17] S. Goswami, T. K. Dey, and C. L. Bajaj. Identifying planar and cylindrical regions of a shape by unstable manifold. 2006. In preparation. [18] C.J. Greenshields and H.G. Weller. A unified formulation for continuum mechanics applied to fluid-structure interaction in flexible tubes. International Journal of Numerical Methods in Engineering, 64:1575–1593, 2005.
+[19] J.G. Heywood, R. Rannacher, and S. Turek. Artificial boundaries and flux and pressure conditions for the incompressible navier-stokes equations. International Journal of Numerical Methods in Fluids, 22:325–352, 1996. [20] G.A. Holzapfel. Nonlinear Solid Mechanics, a Continuum Approach for Engineering. Wiley, Chichester, 2000.
+[21] T. J. R. Hughes. The Finite Element Method: Linear Static and Dynamic Finite Element Analysis. Dover Publications, Mineola, NY, 2000. [22] T. J. R. Hughes, W. K. Liu, and T. K. Zimmermann. Lagrangian-Eulerian finite element formulation for incompressible viscous flows. Computer Methods in Applied Mechanics and Engineering, 29:329–349, 1981.
+[23] T.J.R. Hughes, V.M. Calo, and G. Scovazzi. Variational and multiscale methods in turbulence. In W. Gutkowski and T.A. Kowalewski, editors, In Proceedings of the XXI International Congress of Theoretical and Applied Mechanics (IUTAM). Kluwer, 2004. [24] T.J.R. Hughes, J.A. Cottrell, and Y. Bazilevs. Isogeometric analysis: CAD, finite elements, NURBS, exact geometry, and mesh refinement. Computer Methods in Applied Mechanics and Engineering, 194:4135–4195, 2005.
+[25] K. E. Jansen, C. H. Whiting, and G. M. Hulbert. A generalized-α method for integrating the filtered Navier-Stokes equations with a stabilized finite element method. Computer Methods in Applied Mechanics and Engineering, 190:305–319, 1999.
+28
+
+
+[26] A. A. Johnson and T. E. Tezduyar. Mesh update strategies in parallel finite element computations of flow problems with moving boundaries and interfaces. Computer Methods in Applied Mechanics and Engineering, 119:73–94, 1994. [27] T. Ju, F. Losasso, S. Schaefer, and J. Warren. Dual contouring of hermite data. In Proceedings of SIGGRAPH, pages 339–346, 2002.
+[28] E. Kuhl, S. Hulshoff, and R. de Borst. An arbitrary Lagrangian Eulerian finite element approach for fluid-structure interaction phenomena. International Journal of Numerical Methods in Engineering, 57:117–142, 2003.
+[29] P. Le Tallec and J. Mouro. Fluid structure interaction with large structural displacements. Computer Methods in Applied Mechanics and Engineering, 190:3039–3068, 2001. [30] W. Lorensen and H. Cline. Marching cubes: A high resolution 3d surface construction algorithm. In SIGGRAPH, pages 163–169, 1987.
+[31] F. Nobile. Numerical Approximation of Fluid-Structure Interaction Problems with Application to Haemodynamics. PhD thesis, EPFL, 2001. [32] L. Piegl and W. Tiller. The NURBS Book (Monographs in Visual Communication), 2nd ed. Springer-Verlag, New York, 1997.
+[33] D. F. Rogers. An Introduction to NURBS With Historical Perspective. Academic Press, San Diego, CA, 2001.
+[34] Y. Saad. Iterative Methods for Sparse Linear Systems. PWS Pub. Co., Albany, NY, 1996. [35] A.-V. Salsac, M.A. Fernandez, J.-M. Chomaz, and P. Le Tallec. Effects of the flexibility of the arterial wall on the wall shear stress and wall tension in abdominal aortic aneurysms. In Proceedings of 58th Annual Meeting of the Division of Fluid Dynamics, Chicago, IL, November 2005. [36] J.C. Simo and T.J.R. Hughes. Computational Inelasticity. Springer-Verlag, New York, 1997. [37] K. Stein, T.E. Tezduyar, and R. Benney. Mesh moving techniques for fluidstructure interactions with large displacements. Journal of Applied Mechanics, 70:58–63, 2003. [38] K. Stein, T.E. Tezduyar, and R. Benney. Automatic mesh update with the solid-extension mesh moving technique. Computer Methods in Applied Mechanics and Engineering, 193:2019–2032, 2004.
+[39] C. A. Taylor, T. J. R. Hughes, and C. K. Zarins. Finite element modeling of blood flow in arteries. Computer Methods in Applied Mechanics and Engineering, 158:155–196, 1998. [40] T. E. Tezduyar, M. Behr, and J. Liou. New strategy for finite element computations involving moving boundaries and interfaces. The deforming-spatialdomain/space-time procedure. I. the concept and the preliminary numerical tests. Computer Methods in Applied Mechanics and Engineering, 94:339– 351, 1992. [41] T. E. Tezduyar, M. Behr, and J. Liou. New strategy for finite element computations involving moving boundaries and interfaces. The deforming-spatialdomain/space-time procedure. II. Computation of free-surface flows, twoliquid flows, and flows with drifting cylinders. Computer Methods in Applied
+29
+
+
+Mechanics and Engineering, 94:339–351, 1992.
+[42] T.E. Tezduyar. Computation of moving boundaries and interfaces and stabilization parameters. International Journal of Numerical Methods in Fluids, 43:555–575, 2003. [43] T.E. Tezduyar, M. Behr, S. Mittal, and A.A. Johnson. Computation of unsteady incompressible flows with the stabilized finite element methods – space-time formulations, iterative strategies and massively parallel implementations. In New Methods in Transient Analysis, PVP-Vol. 246/ AMD-Vol. 143, pages 7–24. ASME, New York, 1992. [44] T.E. Tezduyar, S. Sathe, R. Keedy, and K. Stein. Space-time finite element techniques for computation of fluid-structure interactions. Computer Methods in Applied Mechanics and Engineering, 195:2002–2027, 2006.
+[45] C. Tomasi and R. Madcuchi. Bilateral filtering for gray and color images. In IEEE International Conference on Computer Vision, page 839, 1998.
+[46] R. Torii, M. Oshima, T. Kobayashi, K. Takagi, and T.E. Tezduyar. Influence of wall elasticity on image-based blood flow simulation. Japan Society of Mechanical Engineers Journal Series A, 70:1224–1231, 2004.
+[47] R. Torii, M. Oshima, T. Kobayashi, K. Takagi, and T.E. Tezduyar. Computer modeling of cardiovascular fluid-structure interactions with the deformingspatial-domain/stabilized space-time formulation. Computer Methods in Applied Mechanics and Engineering, 195:1885–1895, 2006.
+[48] R. Torii, M. Oshima, T. Kobayashi, K. Takagi, and T.E. Tezduyar. Fluidstructure interaction modeling of aneurysmal conditions with high and normal blood pressures. Computational Mechanics, 2006. In press. [49] R. Torii, M. Oshima, T. Kobayashi, K. Takagi, and T.E. Tezduyar. Influence of the wall elasticity in patient-specific hemodynamic simulations. Computers and Fluids, 2006. In press, published online. [50] I.E. Vignon-Clementel, C.A. Figueroa, K.E. Jansen, and C.A. Taylor. Outflow boundary conditions for three-dimensional finite element modeling of blood flow and pressure in arteries. Computer Methods in Applied Mechanics and Engineering, 2005. In press. [51] F. White. Viscous Flow. McGraw Hill, New York, 1974. [52] Z. Yu and C. Bajaj. Image segementation using gradient vector diffusion and region merging. In 16th International Conference on Pattern Recognition, volume 2, pages 941–944, 2002. [53] Z. Yu and C. Bajaj. A fast and adaptive algorithm for image contrast enhancement. In IEEE International Conference on Image Processing (ICIP’04), volume 2, pages 1001–1004, 2004. [54] L.T. Zhang, A. Gerstenberger, X. Wang, and W. K. Liu. Immersed finite element method. Computer Methods in Applied Mechanics and Engineering, 193:2051–2067, 2004. [55] Y. Zhang, Y. Bazilevs, C. Bajaj, and T. J.R. Hughes. Patient-specific vascular geometric modeling. 2006. In preparation.
+30
