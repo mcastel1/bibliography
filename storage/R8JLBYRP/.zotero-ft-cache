@@ -1,0 +1,2192 @@
+A statistical-inference approach to reconstruct inter-cellular interactions in cell-migration experiments
+Elena Agliari1, Pablo J. Sáez2, Adriano Barra3, Matthieu Piel2, Pablo Vargas2, and Michele
+Castellana ∗4,5
+1Dipartimento di Matematica, Sapienza Università di Roma, Rome, Italy
+2UMR 144, Institut Curie, Paris, France
+3Dipartimento di Matematica & Fisica ‘Ennio De Giorgi’, Università del Salento, Lecce, Italy
+4Laboratoire Physico-Chimie Curie, Institut Curie, PSL Research University, CNRS UMR
+168, Paris, France
+5Sorbonne Universités, UPMC Univ. Paris 06, Paris, France
+December 5, 2019
+Abstract
+Migration of cells can be characterized by two, prototypical types of motion: individual and collective migration. We propose a statistical-inference approach designed to detect the presence of cell-cell interactions that give rise to collective behaviors in cell-motility experiments. Such inference method has been first successfully tested on synthetic motional data, and then applied to two experiments. In the first experiment, cell migrate in a wound-healing model: when applied to this experiment, the inference method predicts the existence of cellcell interactions, correctly mirroring the strong intercellular contacts which are present in the experiment. In the second experiment, dendritic cells migrate in a chemokine gradient. Our inference analysis does not provide evidence for interactions, indicating that cells migrate by sensing independently the chemokine source. According to this prediction, we speculate that mature dendritic cells disregard inter-cellular signals that could otherwise delay their arrival to lymph vessels.
+1 Introduction
+Cell migration is a dynamic process, which may be characterized by two prototypical kinds of motion: a collective
+motion in which cells communicate with each other, e.g., by means of biochemical or mechanical signals, and an
+individual motion, where each cell migrates independently [28,5].
+Among the notable examples of cell migration in pathological contexts are cancer cells during metastasis,
+where collective migration generally results from physical contacts between cells, which adhere to each other via
+specific adhesion molecules. Despite the fact that both individual and collective motions have been observed, for
+cancer cells collective migration is believed to result in more efficient metastatic spreading [3,16].
+On the other hand, immune cells do not exhibit cell-to-cell adhesion during migration: for these cells, the exis
+tence of physical cell-to-cell communication is induced by specific signaling pathways [20], and restricted to slow
+migratory phases. Importantly, such direct cell-to-cell communication allows immune cells to share pathogenic
+information or to coordinate the arrival of other cells [10,15], while it does not result in a collective motion. As a
+consequence, in the context of fast migration if immune cells, such cells have been suspected to migrate as single
+cells.
+However, immune cells respond to a large variety of biochemical signals. They release cytokines, chemokines
+and small molecules that control cell migration, and may send signals to adjacent cells without the need of physical
+interactions [21,15]. This paracrine signaling might constitute an alternative mechanism to achieve cell-to-cell
+∗Corresponding author. E-mail: michele.castellana@curie.fr.
+1
+arXiv:1912.02009v1 [q-bio.CB] 4 Dec 2019
+
+
+2
+communication which, as shown in other cellular systems [11], may ultimately lead to cellular coordination. As
+a result, the existence of these signaling mechanisms raise the question of whether immune cells may ultimately
+migrate ‘collectively’, regardless of physical interactions.
+Among the difficulties in answering this question is the fact that immune cells are often guided by extracellular
+signals produced by tissues [27]: as a result, they may be exchanging biochemical signals with each other, but
+still appear to migrate individually because they all move towards the same signal source. In addition, the number
+of potential molecules that could be responsible for cell-to-cell signaling is so large that molecular-perturbation
+approaches could not rule out the existence of cell-to-cell communication through some of these molecules. More
+over, molecular-perturbation approaches rely on an a priori knowledge of the signaling involved, and/or the devel
+opment of new experimental tools which are, in general, both time consuming and expensive.
+In this study, we propose a statistical-inference method to overcome the issues mentioned above. Unlike the
+classical molecular-perturbation approaches, our procedure is statistically rather than biologically driven, and does
+not rely on any a priori knowledge of the biochemical interactions among the migrating cells. Instead, our method
+leverages the statistical information stored in empirical observations on cell motility, e.g., statistics of cells’ speeds
+and directions of motion [1,17]. We designed this statistical-inference method so as to take account of a variety of
+experimental sources of error that are specific to cell-motility experiments, e.g., limited tracking resolution, missing
+trajectories and tracking anomalies, and thus efficiently exploit the information contained in the cell-tracking data.
+Given a set of data for a cell-migration experiment, the resulting statistically inferred model allows one to single
+out cell-cell interactions. While the method cannot assess the nature of these interactions, e.g., the signaling protein
+that is responsible for it, it makes a clear prediction on the existence, or absence, of such interaction. In particular,
+the model allows us to tell apart a population of independent cells, which may appear to migrate collectively only
+because they all follow the same cue, from a population that migrates in a truly collective manner.
+We first test the inference method on two benchmark data sets, i.e., synthetic cell trajectories generated from a
+mean-field model of interacting spins and from a non-mean-field model of self-propelled particles. In both cases,
+the method correctly reconstructs the microscopic features of the models, e.g., the spin-spin couplings, and the
+strength of the external signal to which the self-propelled particles are subject.
+Next, we applied the inference framework to two experiments: In the first, cells migrate towards a ‘wound’, and
+physically interact with each other via cell-cell adhesion resulting from cellular crowding. The inference method
+predicts the existence of cell-cell interactions, and this prediction correctly reflects the presence of intercellular
+contacts in the experiment, thus yielding a proof of concept for our inference framework.
+We then applied the inference method to a population of dendritic cells migrating in a chemokine gradient. Our
+inference analysis does not provide evidence for the existence of a cell-cell interactions, indicating that dendritic
+cells migrate independently, and sense only the chemokine source. This prediction is supported by an exhaustive
+analysis of the raw motional data, which indicates the absence of cell-cell correlations.
+Finally, we present the biological implications of our results, and discuss how the predicted absence of cell-cell
+interactions may constitute a strategy to efficiently trigger the immune response.
+2 Results
+2.1 Maximum-entropy methods
+In what follows, we will describe the statistical-inference method that we designed for the analysis of motional
+features of cell-tracking experiments. Given a data set X = {x1, · · · , xT } composed of multiple observations
+of a quantity x, maximum-entropy (ME) models provide a fundamental principle to model and reconstruct the
+probability distribution P (x) from a limited number of empirical observations, which would be too small to recon
+struct such distribution directly from the data. Specifically, given a set of features f1(x), f2(x), · · · related to the
+observable x, their experimental and model estimates are, respectively,
+〈fi(x)〉ex = 1
+T
+T ∑
+t=1
+fi(xt), (1)
+〈fi(x)〉P =
+∫
+dxP (x)fi(x). (2)
+
+
+3
+Figure 1: Motivation for maximum-entropy models with bound constraints in cell-tracking experiments.
+(A) Two cells (whose boundaries are the red and green closed curves) and their centers of mass (red and green
+disks) are tracked through a grid of pixels (gray). Each center is assigned a nominal position, i.e., the center of
+the pixel where it is located (dashed red and green circles, respectively). (B) At a subsequent time, the green
+cell has moved to a neighboring pixel (curved black arrow). The nominal position of the cell has changed, and its
+displacement is the vector difference between the nominal position in (B) and in (A) (dashed black arrow), resulting
+in a well-defined direction of motion. Because the red cell has moved within the pixel, its nominal position is the
+same as in (A), its nominal displacement is null, and its direction of motion is not defined, thus leading to an
+uncertainty in all physical observables which involve directions of motion.
+The ME method then constructs P as the least-structured probability distribution that matches the experimental
+averages above. Given that the amount of ‘structure’ in P is quantified by the entropy [24]
+S[P ] = −
+∫
+dxP (x) log P (x), (3)
+i.e., the higher S, the less structured P , the ME model is formulated in terms of the following constrained opti
+mization problem
+mPax S[P ] (4)
+subject to
+〈fi(x)〉P = 〈fi(x)〉ex, (5)
+∫
+dxP (x) = 1. (6)
+ME models have attracted growing interest in the past few years, and have been used for a wide variety of
+domains and of biological systems. Notable examples are the inference of motional order in flocks of birds [2],
+collective behavior in networks of neurons [22,25], interaction structures resulting from amino-acid sequences in
+protein families [23,29] and interaction structure of genetic networks [13].
+In the specific problem under consideration in this study, the positions of N moving cells are imaged and
+tracked in time with a camera on a pixel grid, see Fig.1. Given that the precision with which the cell position is
+determined cannot exceed the pixel size, at any instant of time t every cell, labeled by index i, is assigned a nominal
+position ri(t), which coincides with the center of the pixel—see Supplementary Material, SectionS6for details.
+The nominal cell positions ri(t) and ri(t + ∆t) at time t and at a subsequent observation t + ∆t, respectively,
+yield the velocity vi(t) = [ri(t + ∆t) − ri(t)]/∆t, where we use boldface for vector quantities. We compute the
+direction of motion, i.e., the normalized velocity, of each cell at time t
+si(t) = vi(t)
+|vi(t)| , (7)
+
+
+4
+and obtain the full set of motional directions of the population, St = {s1(t), · · · , sN (t)}, which we regard as the
+empirical observations for the ME problem, i.e., xt = St [2]. We select as features the average pairwise correlation
+and polarization
+f1(x) = 1
+Np
+N ∑
+i<j=1
+si · sj ≡ C(S), (8)
+f2(x) = 1
+N
+N ∑
+i=1
+si ≡ M (S), (9)
+respectively, where Np ≡ N (N − 1)/2 is the number of cell pairs, and obtain the ME distribution by solving the
+optimization problem (4)-(6), see SectionS1.1for details. If the resulting ME distribution factors out as the product
+of distribution of independent directions of motion, we obtain that cells behave independently; if not, we conclude
+that there exists an interaction between cells. Importantly, the feature choice (8) sets the type of interaction that
+the ME method will probe. For instance, the experimental average 〈〉ex of Eq. (8) involves directions of motion
+si(t) · sj(t) of cells i and j evaluated at the same instant of time t: it follows that the resulting cell-cell interaction
+inferred by the ME model will necessarily be an instantaneous one, i.e., its propagation time is significantly shorter
+than all other time scales [22]. Alternative types of interactions could be probed by choosing other features, e.g.,
+by introducing a lag between times at which si and sj are evaluated.
+Despite its wide use in a variety of systems [2,22,29], the ME method above may suffer from a fundamental
+limitation when applied to data affected by strong uncertainties. In fact, if the empirical data contains significant
+errors or a limited amount of information, complete satisfaction of the equality constraint is known to be too strict
+a criterion, and may lead to data overfitting [9,4]. A prototypical example of this issue comes from ME models for
+language modeling [4], where the observations x = (w, w′) are pairs of consecutive words, w and w′, in a corpus
+of text, which constitutes the data set X. Given two words, e.g., ‘saint’ and ‘George’, we consider as features
+the frequency with which ‘George’ occurs in the text f1(w, w′) = I(w′ = George), and the frequency of the
+bigram ‘saint George’, f2(w, w′) = I(w = saint, w′ = George), where the indicator function I is one if both
+the conditions in its argument are satisfied, and zero otherwise. Given a limited amount of empirical information,
+e.g., a short corpus of text where the word ‘George’ occurs only after ‘saint’, if we impose these constraints in
+their equality form (5), it is straightforward to show that P (w, George) = 0 if w 6= ‘saint′. These zero-frequency
+events in the ME model not only may cause numerical instability in ME estimation [9], but may also result in poor
+performance of the ME model in a variety of applications, e.g., text recognition, where any word pair (w, George)
+in which w 6= ‘saint′ would not be recognized as a bigram.
+The effect of data uncertainties may be even more dramatic in cell-tracking experiments. As shown in Fig.1, if
+the cell motion is slow compared to the rate at which the observations are collected, the nominal position r(t + ∆t)
+at time t + ∆t may coincide with r(t), and the direction of motion (7) is not defined. As a result, any empirical
+average which involves the directions of motion, e.g., the polarization (9), will be affected by an error and will not
+be uniquely determined from the data, thus making the classical ME formulation pointless.
+A potential workaround for this issue would be to measure the positions at intervals larger than ∆t, in such
+a way that two subsequent measurements of the cell position r(t) lie in different bins for all cells and times: the
+resulting empirical averages could then be analyzed with the classical ME formulation, see SectionS1.1. However,
+this strategy would throw away a large number of the original measurements r(t), r(t+∆t), · · · , and thus use only
+a fraction of the experimental data available. In what follows, we discuss a ME formulation with bound constraints
+(MEb) [9,4], that efficiently exploits all the information contained in the experimental data, see SectionS1.2for
+details. In addition to the uncertainty above on the directions of motion, this MEb method may be used to handle
+a variety of other experimental sources of error, such as missing tracks, tracking anomalies, and others.
+Let us suppose that, because of the experimental uncertainty described in Fig.1, the tracking data does not
+provide a precise value for the empirical averages, but a confidence interval in which these averages lie: Namely, if
+we let each unknown direction of motion si vary between 0 and 2π, then 〈C〉ex and 〈M 〉ex will fluctuate between
+a lower and an upper bound, which define a confidence interval. As a result, in the MEb approach we introduce
+explicitly such confidence interval by smoothening the equality constraints in ME model (4)-(6) [4]: the equality
+constraint (5) are replaced by
+〈fi(x)〉min
+ex ≤ 〈fi(x)〉P ≤ 〈fi(x)〉max
+ex , (10)
+
+
+5
+where 〈fi(x)〉min,max
+ex are the lower and upper bounds for the empirical average of feature fi, respectively [9].
+2.2 Statistical-inference analysis
+In what follows, we will describe the main features of the MEb method, and refer to SectionS1.2for details. The
+joint distribution of velocities resulting from the MEb construction has the shape of a Boltzmann distribution
+P (S) = 1
+Z e−H(S), (11)
+with Hamiltonian
+H(S) = −N [JC(S) + H · M (S)], (12)
+where J reflects the “interaction” between cell velocities, H, the “external field”, represents the overall tendency
+of the cells to flow in one particular spatial direction, and the partition function Z ensures that P is normalized.
+The Hamiltonian (12) is the one of the mean-field XY model in statistical mechanics [7], see SectionS2.1for de
+tails. The solution of the MEb problem is determined by a set of equality and inequality conditions—also denoted
+by bound constraints—known as the Karush-Kuhn-Tucker (KKT) conditions [8,12]. Given that each of the three
+parameters that appear in P , i.e., J and the two components of H, can be either positive, negative, or zero, we
+obtain a set of candidate MEb solutions, where each solution corresponds to a sign configuration of the parameters
+above. The MEb solution is then given by the solution with the largest entropy, and that satisfies all equality and
+inequality constraints—see Sections2.3.2and2.3.3for details.
+We tested the MEb on extensive synthetic data generated with a mean-field XY model and a self-propelled
+model (SP) of particles, finding overall a very good agreement, see SectionS2for details. Given the satisfactory
+results of the MEb on these benchmark data sets, in what follows we will present the experimental data of our
+study, discuss their statistical features, and analyze them with the MEb.
+2.3 Experiments
+In the wound-healing experiment, a population of human cancerous epithelial cells migrates in a planar device in
+which we realized a wound, see Fig.2and SectionS3for details. In the dendritic-cell experiment, cells move in a
+spatially varying concentration of chemokines built along the horizontal axis of the device, see Fig.3and Section
+S4for details.
+2.3.1 Analysis of cellular trajectories
+For both experiments, the data consists of the nominal coordinates ri(t), t = 1, ..., Ti, where the length Ti of track
+i is cell dependent because the tracks may lie in the observation window for different periods, and the time lapse
+between two measurements is ∆t = 5 min and ∆t = 2 min, for the wound-healing and dendritic-cell experiment,
+respectively, see SectionsS3andS4for details. Therefore, tracks are regarded as discrete-time random walks,
+where the i-th walker at time t takes a step ∆ri(t) = ri(t + ∆t) − ri(t), with length ∆ri(t) = |∆ri(t)| and
+velocity vi(t). In addition to the Cartesian coordinate system above, we describe the motion in a polar system
+where, at the t-th time step, the i-th track performs a step of length ∆ri(t) in the direction described by the angle
+θi(t) with respect to the horizontal axis.
+In the remainder of this Section, we introduce the fundamental motional features of the cells tracked in the two
+experiments, in view of the statistical analysis of Sections2.3.2and2.3.3. First, we introduce the displacement of
+cell i, i.e., Ri(t) = ri(t) − ri(0) and its square average R2(t) over all available tracks:
+R2(t) = 1
+Nt
+N ∑
+i=1
+I(Ti ≥ t)|Ri(t)|2, (13)
+where the normalization Nt is the number of cells whose tracks have length larger or equal than t, i.e., Nt =
+∑N
+i=1 I(Ti ≥ t). Also, we introduce the pairwise correlation of the angle θ versus the distance R between cells,
+i.e.,
+θˆ(R) = 1
+NR
+N ∑
+i,j=1
+min(Ti,Tj )
+∑
+t=1
+I(|ri(t) − rj(t)| = R)θi(t)θj(t), (14)
+
+
+6
+Figure 2: Wound-healing experiment. (A) Fluorescence image showing the nuclei (red, H2B-mCherry) of
+HeLa cells migrating towards a wound located at the right edge of the image (scale bar 100 μm). (B) Tracked cell
+trajectories: the instantaneous position of each cell is marked with a circle, an the respective time is specified by
+the color code. Only a few representative cells are shown for clarity. (C) Polar histograms for the angle θ and
+(D) mean-squared displacement R2(t) versus time show that the motion is affected by a strong bias which yields
+a mean-squared displacement growing quadratically in time: Experimental data are shown in dark color, and the
+best fit y = p1 + p2t + p3t2 with p1 = 33, p2 = 0.5, p3 = 0.01 is shown in bright color. The inset in (D) shows the
+number of tracks recorded at each instant of time in order to figure out the time-window statistically significant.
+(E) Angle pairwise correlation θˆ(R) for the wound-healing experiment.
+
+
+7
+Figure 3: Dendritic-cell experiment. (A) Microscope image of cells showing chemokine-poor and chemokine
+rich regions, i.e., zones 1 and 2, respectively, separated by green dashed lines (scale bar 100 μm). (B) Tracked cell
+trajectories in zone 1 and zone 2: the instantaneous position of each cell is marked with a circle, an the respective
+time is specified by the color code. Only a few representative cells are shown for clarity. Cells in zone 1 (C and
+D) move isotropically and diffusively (best fit y = p1 + p2t with p1 = −90, p2 = 31), while cells in zone 2 (E
+and F) feel a drift and move ballistically (y = p1 + p2t + p3t2 with p1 = −306, p2 = 99, p3 = 0.6). The insets
+in (D) and (F) show the number of tracks recorded at each time. (G) Angle pairwise correlation θˆ(R) for the three
+experimental instances above.
+
+
+8
+where the normalization NR is the total number of pairs at distance R, namely NR = ∑N
+i<j=1 I(|ri(t) − rj (t)| =
+R).
+In what follows, we will discuss shortly the results of the analysis of motional data, and refer to SectionS5for
+details.
+In agreement with previous observations, in the wound-healing experiment the trajectories showed a strong
+bias along the horizontal direction evidenced by a sharply-peaked polar histogram for the angle θ (Fig.2C) and a
+ballistic-like mean-squared displacement R2(t) ∝ t2 (Fig.2D). In addition, the angle pairwise correlation among
+cells are non-null, and it decays with respect to cell-cell distance (Fig.2E).
+In the dendritic-cell experiment, we found different behaviors depending on the proximity to the chemokine
+rich region [18]. In chemokine-free region (zone 1), cells exhibit an isotropic random walk with an uniform polar
+histogram for the angle of migration θ (Fig.3C), and a diffusive-like mean-squared displacement R2(t) ∝ t (Fig.
+3D). On the other hand, in the region where there is a chemokine gradient (zone 2), cells perform a biased walk
+with a peaked polar histogram for the angle θ (Fig.3E), and a ballistic-like mean-squared displacement R2(t) ∝ t2
+(Fig.3F). Moreover, Fig.3G shows that angle pairwise correlation is absent in zone 1 and non-null in zone 2,
+and that in both cases no statistically significant dependence on R is found. Importantly, Fig.3G shows that the
+correlation decay with distance is peculiar to the dendritic-cell experiment, and it suggests that diverse migratory
+mechanisms may be at work in the two experiments, pointing to the existence of a collective behavior in the
+wound-healing experiment. In what follows, we will leverage the MEb method in an effort to unveil the presence
+of these mechanisms, and find out whether cell motion is simply gradient driven, or whether a collective migration
+is also at play.
+2.3.2 Statistical-inference analysis: wound-healing experiment
+In order to analyze the cell trajectories with the MEb, we estimated the uncertainty on cell positions resulting from
+the finite pixel size, see Fig.1and SectionS6for details, incorporated this uncertainty in the lower and upper
+bounds of empirical averages as described in Section2.1, and used the MEb with these bounds.
+First, we observe that the spread of the correlation average due to the experimental error, i.e., (〈C〉max
+ex −
+〈C 〉min
+ex )/(〈C〉max
+ex + 〈C〉min
+ex ), can be as large as ∼ 50%, see TableS1. Such a large spread indicates that it would
+be pointless to rely on the empirical averages only by using the classical ME method [2], thus demonstrating the
+need for a MEb formulation. The MEb solution is depicted in Fig.4: A visual inspection of the full set of candidate
+solutions shows that there is a unique solution that has the largest entropy per cell s = S/N , and which satisfies
+all constraints within numerical precision. As shown in Fig.4, the results of the MEb analysis are J = 1.1,
+H = (0.018, 0). Because J and H are multiplied by O(N ) terms in the Hamiltonian (12), these parameters
+should be considered to be significantly different from zero as long as they are of order unity: it follows that the
+MEb solution yields an interaction parameter J significantly different from zero, thus indicating the presence of a
+collective behavior in the cell migration of Fig.2. In addition, the small value of the x component of the external
+field may be ascribed to the attractive effect of the wound located on the right edge of the observation window, see
+Fig.2A. Finally, the null y component of the external field reflects the spatial homogeneity of the experiment with
+respect to the vertical direction.
+It is important to point out that the result J 6= 0 is consistent with the analysis of motional data of Sections
+2.3.1andS5.1. In fact, that analysis shows that the empirical distribution of the cell velocities is exponential in
+the y direction, but it markedly differs from an exponential distribution in x direction, thus indicating that cells
+do not migrate as independent units. The existence of a cell-cell cooperation is also indicated by the analysis of
+angle correlations between cell pairs, θˆ(R), which decays with the intercellular distance R, see Fig.2E, and by the
+pairwise correlation coefficient between the directions of motion, θ ̃, whose mean is clearly different from zero, see
+Fig.S4J.
+2.3.3 Statistical-inference analysis: dendritic-cell experiment
+Proceeding along the lines of the wound-healing experiment, we estimated the uncertainty on cell positions result
+ing from the finite pixel size as described in SectionS6. This uncertainty results in broad confidence intervals for
+the feature averages: indeed, TableS2shows that the relative spread for the empirical average of the correlation (〈C 〉max
+ex − 〈C〉min
+ex )/(〈C〉max
+ex + 〈C〉min
+ex ) can be as large as 100%, and similarly for the polarization averages, thus
+confirming the need for the MEb approach.
+
+
+9
+AJ
+Hx
+1 12 19 27
+AJ
+Hx
+Hy
+0
+1
+2
+1 12 19 27
+AJ
+Hx
+Hy
+B
+10−16
+10−18
+108
+1 12 19 27
+AJ
+Hx
+Hy
+B
+D
+10−12
+10−16
+106
+1 12 19 27
+AJ
+Hx
+Hy
+B
+D
+C
+10−12
+10−16
+106
+1 12 19 27
+AJ
+Hx
+Hy
+B
+D
+C
+−1
+0
+1
+s
+∆eq
+ǫ
+|∆ineq|
+−1
+0
+1
+|∆ineq|
+ǫ
+Figure 4: Analysis of the wound-healing experiment via maximum-entropy method with bound constraints.
+(A) Full set of solutions of the Karush-Kuhn-Tucker (KKT) conditions, in order of increasing entropy from left to
+right. Each solution is labeled with an integer shown on the abscissa, and the corresponding value of J (top), Hx
+(middle) and Hy (bottom) are represented with the color in the box. (B) Entropy per cell for each solution. (C)
+Modulus of the relative residual ∆ineq of the inequality KKT conditions shown for each solution, where residuals
+that are positive and negative are marked in red and blue, respectively. (D) Modulus of relative residual ∆eq of the
+equality KKT conditions, shown for each solution. The numerical precision used in the calculation, , is marked
+in (C) and (D). The maximum-entropy solution is marked with a green rectangle, and in (B) unphysical solutions
+with imaginary entropy are not shown.
+
+
+10
+A
+Zone 1
+J
+A
+Zone 1
+J
+Hx
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+0
+1
+2
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+Hy
+0
+1
+2
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+Hy
+F
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+Hy
+F
+H
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+Hy
+F
+H
+G
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+Hy
+F
+H
+G
+−1
+0
+1
+−1
+1
+0
+1
+s
+∆eq
+∆
+ǫ
+|∆ineq|
+ǫ
+−1
+0
+1
+−1
+0
+1
+s
+∆eq
+ǫ
+|∆ineq|
+−1
+0
+1
+|∆ineq|
+ǫ
+Figure 5: Statistical-inference analysis of the dendritic-cell experiment with high cell density with the
+maximum-entropy method with bound constraints. (A)-(D) analysis for data in zone 1, where we use the
+same notation as in Fig.4. ( E)-(H) analysis for zone 2. The numerical values of J and H for the MEb solutions
+are shown in TableS2.
+
+
+11
+A
+Zone 1
+J
+A
+Zone 1
+J
+Hx
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+0
+1
+2
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+Hy
+0
+1
+2
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+Hy
+F
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+Hy
+F
+H
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+Hy
+F
+H
+G
+10−16
+10−18
+108
+1 27
+A
+Zone 1
+J
+Hx
+Hy
+B
+D
+C
+Zone 2
+EJ
+Hx
+Hy
+F
+H
+G
+−1
+0
+1
+−1
+1
+0
+1
+s
+∆eq
+∆
+ǫ
+|∆ineq|
+ǫ
+−1
+0
+1
+−1
+0
+1
+s
+∆eq
+ǫ
+|∆ineq|
+−1
+0
+1
+|∆ineq|
+ǫ
+Figure 6: Statistical-inference analysis of the dendritic-cell experiment with low cell density with the
+maximum-entropy method with bound constraints. (A)-(D) analysis for data in zone 1, where we use the
+same notation as in Fig.4. ( E)-(H) analysis for zone 2. The numerical values of J and H for the MEb solutions
+are shown in TableS2.
+
+
+12
+Figures5and6show the MEb solution for the dendritic-cell experiment in the high- and low-density case
+and chemokine-poor and rich regions, i.e., zones 1 and 2, respectively, and the resulting values of J and H are
+shown in TableS2. First, we observe that the y component of the external field H is very small, and that the x
+component vanishes in zone 1, while it is different from zero in zone 2 for all densities: this dependence of the
+inferred external field on the zone reflects the chemokine gradient built in the device in the horizontal direction,
+see Fig.3.
+Second, for all densities and zones, the MEb indicates that the interaction parameter, J, is null. This result is
+supported by the motional-data analysis of Section2.3.1. In fact, Fig.3G demonstrates that the angle correlations
+between cell pairs, θˆ(R), does not depend on the intercellular distance, and Figs.S6F andS8F indicate that the
+pairwise correlation coefficient between the directions of motion, θ ̃, has zero mean. Overall, these results are
+markedly different from the ones obtained for the wound-healing experiment in Section2.3.2, and they indicate
+that these dendritic cells migrate individually in the chemokine gradient.
+3 Discussion
+Motivated by the recent, ubiquitous applications of inference methods to biological systems [2,22,25,23,29,13]
+and by the importance of cell-migration phenomena in both physiological and pathological contexts [3,16], we
+proposed a statistical-inference method to detect and single out cell-cell interactions in a population of migrating
+cells.
+While there is a variety of cases of collectively moving biological entities which do not have direct physical in
+teractions, it is often unclear whether migrating cells, such as immune cells, could interact remotely, e.g., by means
+of diffusible factors or other intercellular signals, and thus display collective behaviors. This issue is particularly
+important when cells migrate in the same direction towards an external attractor, e.g., a biochemical signal: in fact,
+it is difficult to tell whether cells all go in the same direction independently of each other simply because they are
+all attracted by the same cue, or if they also interact with each other through some signals.
+To adress this question, we proposed a statistical-inference method specifically designed for cell-tracking ex
+periments, which is capable of handling the empirical uncertainties specific to tracking processes, such as the errors
+resulting from finite camera resolution, missing tracks, and others. In addition, the mean-field structure of our in
+ferred statistical model allows for an explicit solution even for a finite number of cells—a feature which may prove
+to be particularly useful for, say, experiments on lab-on-a-chip technology, where the number of tracked cells can
+be small.
+To check the soundness of our inference approach, we first tested it on synthetic data sets, i.e., trajectories
+generated from an XY model of spins, and on tracks generated from a non-mean-field self-propelled model of
+particles. We find, overall, a very good agreement between the original and the inferred values of the model
+parameters, e.g., the spin-spin couplings and the strength of the external field to which the self-propelled particles
+are subject.
+Building on the results above, we applied our method to two prototypical cell-migration experiments: Mes
+enchymal migration towards a wound, and amoeboid migration of immune cells, i.e., dendritic cells, following a
+chemokine gradient.
+The inference analysis gives strong evidence of intercellular interactions for the wound-healing experiment,
+which served as a stereotypical case of collective migration, thus providing a positive control for detection of
+cell-cell interactions by our method.
+As far as the dendritic-cell experiment is concerned, immune cells release molecules towards the extracellular
+milieu, which could steer the migration of adjacent cells [15]. Indeed, the release of vesicles or small molecules
+to extracellular milieu as a mechanism of paracrine cell communication allows coordinated migration in a contact
+independent manner in other cellular systems [14,11]. Similarly, dendritic cells release ATP, which acts in an
+autocrine manner [21], but it is unknown whether it can affect the migration of adjacent cells. Nonetheless, our
+inference method did not provide evidence of cell-cell interactions during dendritic cells chemotaxis, revealing
+that these cells move independently towards the gradient.
+In this regard, it is important to point out that the statistical-inference method that we proposed detects cell-cell
+interactions which are instantaneous, i.e., whose propagation time is significantly shorter than all other time scales:
+in fact, the observables that have been chosen in the ME method, Eq. (8), involve directions of motion si(t) · sj(t)
+of cells i and j evaluated at the same instant of time t, see Section2.1. Despite the fact that such instantaneous
+interactions have been used in a variety of statistical-inference studies for biological systems [22,2], other types
+
+
+13
+of interactions may be present in cell-migration experiments. For example, cell i may release locally a chemical
+compound along its migratory path, and cell may j cross the former path of i at a later time, and thus feel a delayed
+interaction with i mediated by this compound. The implementation of a time-lagged ME model goes beyond the
+scope of this work, but it may be studied by introducing in the present model time-lagged observables, in which
+the directions of motion si and sj appear at different instants of time [26]. Importantly, the existence of a time
+lagged interaction would denote a type of collective migration which is markedly different from the one adressed
+in this study. In fact, while instantaneous interactions characterize a genuinely collective behavior, time-lagged
+interactions would be rather an indirect effect due to the fact that cell i alters the environment in which cell j
+moves. As a result, the absence of instantaneous cell-cell interactions resulting from our analysis indicates the
+absence of a genuinely collective behavior in the dendritic-cell experiment.
+In order to trigger the immune response, dendritic cells need to uptake an antigen in the peripheral tissues, and
+then quickly reach the lymph nodes via the lymphatic vessels [19]: in this regard, our statistical-inference analy
+sis suggests that dendritic cells follow individually signals from the lymphatic vessels (i.e. CCL21 chemokine),
+disregarding any other signal. It is conceivable that such absence of cell-to-cell interactions during dendritic-cell
+migration may correspond to a strategy to undergo their main function. In fact, dendritic-cell migration markedly
+differs from the one of other immune cells, e.g., neutrophils, which, when receiving an attractive signal from a
+pathogen, emit secondary signals to attract other neutrophils on site [6]. For dendritic cells, only the cells acti
+vated directly by the pathogen should leave the tissue to reach the lymph nodes: as a result, the fact that these
+cells should not emit such signal to attract other cells allows for a natural interpretation of our statistical-inference
+results. Finally, the individual migratory mechanism that we inferred may allow the cells to disregard not only
+intercellular, but also external signals that might delay their arrival towards the lymphatic vessels and ultimately to
+the lymph nodes, thus constituting a strategy to reach the vessels as efficiently as possible. Further studies should
+be done in this direction to corroborate these hypotheses.
+References
+[1]E. Agliari, E. Biselli, A. De Ninno, G. Schiavoni, L. Gabriele, A. Gerardino, F. Mattei, A. Barra, and L. Busi
+naro. Cancer driven dynamics of immune cells in a microfluidic enviroment. Scientific Reports, 4:6639,
+2014.
+[2]W. Bialek, A. Cavagna, I. Giardina, T. Mora, E. Silvestri, M. Viale, and A. M. Walczak. Statistical mechanics
+for natural flocks of birds. P. Natl. Acad. Sci. USA, 109(13):4786–4791, 2012.
+[3]C. Carmona-Fontaine, H. K. Matthews, S. Kuriyama, M. Moreno, G. A. Dunn, M. Parsons, C. D. Stern,
+and R. Mayor. Contact inhibition of locomotion in vivo controls neural crest directional migration. Nature,
+456(7224):957–961, 2008.
+[4]S. F. Chen and R. Rosenfeld. A survey of smoothing techniques for ME models. IEEE Transactions on
+Acoustics, Speech and Audio Processing, 8(1):37–50, 2000.
+[5]A. G. Clark and D. Matic. Vignjevic. Modes of cancer cell invasion and the role of the microenvironment.
+Current Opinion in Cell Biology, 36:13–22, 2015.
+[6]K. Futosi, S. Fodor, and A. Mócsai. Neutrophil cell surface receptors and their intracellular signal transduc
+tion pathways. International Immunopharmacology, 17(3):638–650, 2013.
+[7]K. Huang. Statistical Mechanics. Wiley, 2 edition, 1987.
+[8]W. Karush. Minima of functions of several variables with inequalities as side constraints. Master’s thesis,
+Deptartment of Mathematics, University of Chicago, 1939.
+[9]J. Kazama and J. Tsujii. Maximum entropy models with inequality constraints: A case study on text catego
+rization. Machine Learning, 60(1):159–194, 2005.
+[10]D. Kreisel, R. G. Nava, W. Li, B. H. Zinselmeyer, B. Wang, J. Lai, R. Pless, A. E. Gelman, A. S. Krupnick,
+and M. J. Miller. In vivo two-photon imaging reveals monocyte-dependent neutrophil extravasation during
+pulmonary inflammation. Proc. Natl. Acad. Sci. U.S.A., 107(42):18073–18078, 2010.
+
+
+14
+[11]P. W. Kriebel, R. Majumdar, L. M. Jenkins, H. Senoo, W. Wang, S. Ammu, S. Chen, K. Narayan, M. Iijima,
+and C. A. Parent. Extracellular vesicles direct migration by synthesizing and releasing chemotactic signals.
+The Journal of Cell Biology, 217(8):2891–2910, 2018.
+[12]H. W. Kuhn and A. W. Tucker. Nonlinear programming. Second Berkeley Symposium on Mathematical
+Statistics and Probability, https://projecteuclid.org/euclid.bsmsp/1200500213, Univer
+sity of California Press, Berkeley and Los Angeles, 1951.
+[13]T. R. Lezon, J. R. Banavar, M. Cieplak, A. Maritan, and N. V. Fedoroff. Using the principle of entropy
+maximization to infer genetic interaction networks from gene expression patterns. Proc. Natl. Acad. Sci.
+U.S.A., 103(50):19033–19038, 2006.
+[14]L. Ma, Y. Li, J. Peng, D. Wu, X. Zhao, Y. Cui, L. Chen, X. Yan, Y. Du, and L. Yu. Discovery of the
+migrasome, an organelle mediating release of cytoplasmic contents during cell migration. Cell Research,
+25:24–38, 2014.
+[15]R. Majumdar, K. Steen, P. A. Coulombe, and C. A. Parent. Non-canonical processes that shape the cell
+migration landscape. Current Opinion in Cell Biology, 57:123–134, 2019.
+[16]R. Mayor and C. Carmona-Fontaine. Keeping in touch with contact inhibition of locomotion. Trends in Cell
+Biology, 20(6):319–328, 2010.
+[17]A. Polini, L. Del Mercato, A. Barra, Y.S. Zhang, F. Calabi, and G. Gigli. Towards the development of human
+immune-system-on-a-chip platforms. Trends in cell biology, 24(2):517–525, 2019.
+[18]P. J. Sáez, L. M. Barbier, R. Attia, H.R. Thiam, M. Piel, and P. Vargas. Leukocyte migration and deformation
+in collagen gels and microfabricated constrictions. Methods in Molecular Biology, 1749:361–373, 2018.
+[19]P. J. Sáez, J. C. Sáez, A. M. Lennon-Duménil, and P. Vargas. Role of calcium permeable channels in dendritic
+cell migration. Current Opinion in Immunology, 52:74–80, 2018.
+[20]P. J. Sáez, K. F. Shoji, A. Aguirre, and J. C. Sáez. Regulation of Hemichannels and Gap junction Channels
+by Cytokines in Antigen-Presenting Cells. Mediators of Inflammation, 2014:742734, 2014.
+[21]P. J. Sáez, P. Vargas, K.F. Shoji, P.A. Harcha, A.M. Lennon-Dumenil, and J. C. Sáez. Atp promotes the
+fast migration of dendritic cells through the activity of pannexin 1 channels and p2x7 receptors. Science
+Signaling, 506(10):eaah7107, 2017.
+[22]E. Schneidman, M. J. Berry, R. Segev, and W. Bialek. Weak pairwise correlations imply strongly correlated
+network states in a neural population. Nature, 440(7087):1007–1012, 2006.
+[23]F. Seno, A. Trovato, J. R. Banavar, and A. Maritan. Maximum entropy approach for deducing amino acid
+interactions in proteins. Physical Review Letters, 100(7):078102, 2008.
+[24]C. E. Shannon. A mathematical theory of communication. The Bell System Technical Journal, 27(3):379–
+423, 1948.
+[25]J. Shlens, G. D. Field, J. L. Gaulthier, M. I. Grivich, D. Petrusca, A. Sher, A. M. Litke, and E. J. Chichilnisky.
+The structure of multi-neuron firing patterns in primate retina. The Journal of Neuroscience, 26(32):8254–
+8266, 2006.
+[26]A. Tang, D. Jackson, J. Hobbs, W. Chen, J. L. Smith, H. Patel, A. Prieto, D. Petrusca, M. I. Grivich, A. Sher,
+P. Hottowy, W. Dabrowski, A. M. Litke, and J. M. Beggs. A maximum entropy model applied to spatial and
+temporal correlations from cortical networks in vitro. The Journal of Neuroscience, 28(2):505–518, 2008.
+[27]L. Tiberio, A. Del Prete, T. Schioppa, F. Sozio, D. Bosisio, and S. Sozzani. Chemokine and chemotactic
+signals in dendritic cell migration. Cellular & Molecular Immunology, 15(4):346–352, 2018.
+[28]S. van Helvert, C. Storm, and P. Friedl. Mechanoreciprocity in cell migration. Nature Cell Biology, 20(1):8–
+20, 01 2018.
+[29]M. Weigt, R. A. White, H. Szurmant, J. A. Hoch, and T. Hwa. Identification of direct residue contacts in
+protein-protein interaction by message passing. P. Natl. Acad. Sci. USA, 106(1):67–72, 2009.
+
+
+15
+Acknowledgments
+E.A., A.B., M.C., M.P. and P.V. conceived the study. E.A. and M.C. developed the theory. P.J.S. designed and
+performed the experiments. E.A., A.B. and M.C. wrote most of the paper, P.J.S. and M.P. contributed to the
+revisions. We thank L. Caccianini, G. Colazzo, L. Del Mercato, J.-F. Joanny, A. S. Kumar, G. Maruccio, P. Šulc
+and A. Zilman for valuable conversations.
+
+
+Supplementary Material for “A statistical-inference approach to reconstruct inter-cellular interactions in cell-migration experiments”
+Elena Agliari1, Pablo J. Sáez2, Adriano Barra3, Matthieu Piel2, Pablo Vargas2, and Michele
+Castellana ∗4,5
+1Dipartimento di Matematica, Sapienza Università di Roma, Rome, Italy
+2UMR 144, Institut Curie, Paris, France
+3Dipartimento di Matematica & Fisica ‘Ennio De Giorgi’, Università del Salento, Lecce, Italy
+4Laboratoire Physico-Chimie Curie, Institut Curie, PSL Research University, CNRS UMR
+168, Paris, France
+5Sorbonne Universités, UPMC Univ. Paris 06, Paris, France
+Contents
+S1 Maximum-entropy models 2 S1.1 Maximum-entropy methods with equality constraints . . . . . . . . . . . . . . . . . . . . . . . . 2 S1.2 Maximum-entropy methods with bound constraints . . . . . . . . . . . . . . . . . . . . . . . . . 3 S1.2.1 Partition function . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4 S1.2.2 Solution of Karush-Kuhn-Tucker conditions and algorithmic implementation . . . . . . . 5
+S2 Tests of the maximum-entropy method with bounds on synthetic data 6 S2.1 XY model . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6 S2.2 Self-propelled model . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+S3 Wound-healing experiment 9
+S4 Dendritic-cell experiment 9
+S5 Analysis of motional data 10 S5.1 Wound-Healing experiment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10 S5.2 Dendritic-cell experiment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10 S5.2.1 Free environment (zone 1) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11 S5.2.2 Perturbed environment (zone 2) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+S6 Estimate of positional uncertainty 14
+∗Corresponding author. E-mail: michele.castellana@curie.fr.
+1
+
+
+S1 Maximum-entropy models
+S1.1 Maximum-entropy methods with equality constraints
+In this Section, we will review maximum-entropy models with equality constraints [6], which rely on the hypoth
+esis that the experimental data provide exact estimates for the correlation and polarization. In particular, here we
+assume that the nominal cell positions at different times are all different, i.e., all directions of motion si(t) are
+well defined. For details on the derivation refer to Section S1.2, where we present the extension to inequality
+constraints. We denote the exact experimental estimate for the correlation and polarization by
+〈C(S)〉 = Cex, (S1) 〈M (S)〉 = Mex, (S2)
+where 〈〉 is the average over a set of temporal snapshots of the population, and we estimate the minimal probability
+distribution of the velocities with the ME principle given by Eqs. (4), (5) (6):
+mPax S[P ] (S3)
+subject to
+〈C(S)〉P = Cex, (S4) 〈M (S)〉P = Mex, (S5)
+∫
+dSP (S) = 1, (S6)
+where the entropy S is given by the Eq. (3) and the observable x by the directions of motion S. In the equations
+above,
+∫
+dS ≡
+∫
+ds1 · · · dsN denotes the integral over the directions
+si = (cos θi, sin θi), (S7)
+where
+∫
+dsi ≡
+∫ 2π
+0 dθi, and 〈·〉P ≡
+∫
+dSP (S)· is the average with the model distribution P . The solution of the
+optimization problem (S3)-(S6) is given by Eq. (11), where the partition function reads
+Z=
+∫
+dS exp {N [JC(S) + H · M (S)]} . (S8)
+The average correlation and polarization can be obtained explicitly for any given J and H. Setting
+κ± ≡
+√
+±2J
+N − 1 , (S9)
+for J > 0, the result is
+〈C(S)〉P = − 1
+N − 1 + (N − 1) |H|2
+4N J2 (S10)
++
+∫∞
+0
+rdre−N S+ (r)
+[
+I1(
+√
+2J r)r
+√
+2J I0(
+√
+2J r)
+I0
+(√
+N −1
+κ+
+r |H|
+)
+− I1
+(√
+N −1
+κ+
+r |H|
+) (N − 1)r |H| N (2J )3/2
+]
+∫∞
+0
+rdre−N S+ (r) I0
+(√
+N −1
+κ+
+r |H|
+),
+〈M (S)〉P = − (N − 1)H
+2N J +
+∫∞
+0
+rdre−NS+(r) (N − 1)rH
+N
+√
+2J |H|
+I1
+(√
+N −1
+κ+
+r |H|
+)
+∫∞
+0
+rdre−N S+ (r) I0
+(√
+N −1
+κ+
+r |H|
+) , (S11)
+where
+S+(r) ≡ N − 1
+2N r2 − log[I0(
+√
+N − 1κ+r)], (S12)
+2
+
+
+and In is the modified Bessel function of the first kind [1]. For J < 0, we obtain
+〈C(S)〉P = − 1
+N − 1 + (N − 1) |H|2
+4N J2 (S13)
++
+∫∞
+0
+rdre−N S− (r)
+[
+J1(
+√
+−2J r)r
+√
+−2J J0(
+√
+−2J r) J0
+(√
+N −1
+κ−
+r |H|
+)
+− J1
+(√
+N −1
+κ−
+r |H|
+) (N − 1)r |H| N (−2J )3/2
+]
+∫∞
+0
+rdre−N S− (r) J0
+(√
+N −1
+κ−
+r |H|
+),
+〈M (S)〉P = − (N − 1)H
+2N J −
+∫∞
+0
+rdre−NS−(r) (N − 1)rH
+N
+√
+−2J |H| J1
+(√
+N −1
+κ−
+r |H|
+)
+∫∞
+0
+rdre−N S− (r) J0
+(√
+N −1
+κ−
+r |H|
+) , (S14)
+where
+S−(r) ≡ N − 1
+2N r2 − log[J0(
+√
+N − 1κ−r)], (S15)
+and Jn is the Bessel function of the first kind.
+Finally, for J = 0 the velocities behave as independent variables, and the correlation factors out as a product
+of polarizations:
+〈C(S)〉P = |〈M (S)〉P |2 , (S16)
+〈M (S)〉P = I1(|H|)H
+I0(|H|) |H| . (S17)
+S1.2 Maximum-entropy methods with bound constraints
+In this Section we discuss maximum-entropy models with bound constraints [8, 4], which apply to a more general
+scenario where the experimental data do not provide exact values for the correlation and polarization, but their
+lower and upper bounds:
+C min
+ex ≤ 〈C(S)〉 ≤ Cmax
+ex (S18)
+M min
+ex ≤ 〈M (S)〉 ≤ M max
+ex . (S19)
+We construct the minimal probability distribution of the velocities with the maximum-entropy principle:
+mPax S[P] (S20)
+subject to
+C min
+ex ≤ 〈C(S)〉P ≤ Cmax
+ex , (S21)
+M min
+ex ≤ 〈M (S)〉P ≤ M max
+ex , (S22)
+∫
+dSP (S) = 1. (S23)
+The optimization problem (S20)-(S23) involves both equality and inequality constraints, and can be solved by
+means of the KKT conditions [7, 9]. To achieve this, we introduce the auxiliary function
+L ≡ S[P ] − N
+[
+J− (C min
+ex − 〈C(S)〉P ) + J+(〈C(S)〉P − Cmax
+ex )
++ H− · (M min
+ex − 〈M (S)〉P ) + H+ · (〈M (S)〉P − M max
+ex ) + ν
+(∫
+dSP (S) − 1
+)]
+,
+(S24)
+3
+
+
+where J±, H± and ν are the Lagrange multipliers related to the inequality constraints (S21) and (S22) and to
+the equality constraint (S23), respectively. Note that we defined the multipliers by including the additional factor
+N in such a way that these are of order unity for large N . The KKT conditions are given by the stationarity
+condition for the auxiliary function
+0 = ∂L
+∂P (S) = − log P (S) − 1 − N [JC(S) + H · M (S) + ν], (S25)
+where we have set
+J ≡ J+ − J−, (S26) H ≡ H+ − H−. (S27)
+In addition, the optimum must satisfy the primal-feasibility conditions (S21), (S22) and (S23), the dual-feasibility
+conditions
+J± ≥ 0, H±
+α ≥ 0, α = x, y (S28)
+and the complementary-slackness conditions
+±J±(〈C(S)〉P − Cmax(min)
+ex ) = 0,
+±H ±
+α (〈Mα(S)〉P − M max(min)
+α ) = 0,
+(S29)
+where, in what follows, the identities that contain a ± sign denote two distinct equations, one for each value of the
+sign, and the index α runs over the two vector components. By solving Eq. (S25) for P and using the normalization
+condition (S23), we obtain the explicit form (11) for the distribution of normalized velocities, where the partition
+function is given by Eq. (S8).
+S1.2.1 Partition function
+We will now compute the partition function, so as to obtain an explicit expression for the averages 〈〉P that appear
+in the KKT conditions. First, we rewrite Z as a function of the sum of the directions of motion as
+Z = exp
+(
+− NJ
+N −1
+)∫
+dS
+∏
+α
+exp
+[ J
+N −1
+(∑
+i
+si α
+)2
++ Hα
+∑
+i
+si α
+]
+. (S30)
+Let us consider the case J > 0 first, and rewrite the square in the exponential of Eq. (S30) in terms of a
+Gaussian integral [12]:
+Z = exp
+(
+− NJ
+N −1
+) ∫ dx
+2π exp
+[
+−1
+2
+(
+x− H
+κ+
+)2]
+[f (x)]N , (S31)
+where x = (x1, x2), κ± is given by Eq. (S9), we set
+f (x) ≡
+∫ 2π
+0
+dθ exp[κ+(x1 cos θ + x2 sin θ)] = 2πI0(κ+ |x|), (S32)
+and In is the modified Bessel function of the first kind [1]. By using polar coordinates x = r(cos φ, sin φ) in the
+integral in Eq. (S31), we obtain
+Z = N −1
+2π exp
+(
+− NJ
+N − 1 − |H|2
+2κ2
++
+)
+×
+∫∞
+0
+rdre−N S+ (r)
+∫ 2π
+0
+dφ exp
+[√
+N −1
+κ+
+r(H1 cos φ + H2 sin φ)
+]
+= (2π)N (N − 1) exp
+(
+− NJ
+N − 1 − (N − 1) |H|2
+4J
+)∫ ∞
+0
+rdre−N S+ (r) I0
+(√
+N −1
+κ+
+r |H|
+)
+, (S33)
+4
+
+
+where we have defined S+ according to Eq. (S12), and in the second line we rewrote the integral with respect to
+φ in terms of I0, cf. Eq. (S32). In Eq. (S33), we have reduced the partition function to a simple, one-dimensional
+integral that can be evaluated with arbitrary precision. In addition, the average correlation and polarization can be
+obtained from (S33) by taking its derivatives with respect to the Lagrange multipliers:
+〈C(S)〉P = 1
+N
+∂ log Z
+∂J , (S34)
+〈M (S)〉P = 1
+N
+∂ log Z
+∂H , (S35)
+and the result is given by Eqs. (S10) and (S11).
+Proceeding along the same lines for J < 0, we obtain Eqs. (S13) and (S14), where S− is given by Eq. (S15),
+and Jn is the Bessel function of the first kind [1]. Finally, we consider the case J = 0, for which the directions si
+in P (S) behave as independent variables, and the average correlation and polarization are given by Eq.s (S16) and
+(S17).
+Overall, Eqs. (S10), (S11), (S13), (S14), (S16) and (S17), yield the average correlation and polarization for
+any value of the KKT multipliers, thus allowing us to solve the KKT conditions. In particular, the solution above
+for the average correlation and polarization is exact for any value of N , thus allowing us to study both small and
+large cell populations.
+S1.2.2 Solution of Karush-Kuhn-Tucker conditions and algorithmic implementation
+Hereafter we describe the strategy used to solve the KKT conditions. According to Eq. (S29), the KKT multipliers
+are nonnegative: It follows that for any pair of maximal and minimal bound constraints, e.g., Eq. (S21), the
+complementary-slackness conditions (S29) imply three possible cases:
+• J+ > 0, J− = 0, thus Eq. (S29) implies 〈C(S)〉P = Cmax
+ex ,
+• J+ = 0, J− > 0, thus 〈C(S)〉P = Cmin
+ex ,
+• J+ = J− = 0,
+where the case J+ > 0, J− > 0 would imply 〈C(S)〉P = Cmax
+ex = Cmin
+ex , and is ruled out because we assume that
+C max
+ex > Cmin
+ex , and similarly for the other constraints. In the three cases above, each multiplier J+, J− may be
+either equal to zero or positive, and in the latter case the multiplier is determined by the condition 〈C(S)〉P = Cmax
+ex
+or 〈C(S)〉P = Cmin
+ex . As a result, each case uniquely determines both multipliers.
+In order to solve the full KKT conditions, we considered the three cases above for each of the three pairs of
+maximal and minimal bound constraints, cf. Eqs. (S21) and (S22), and obtained a total of twenty-seven cases. We
+solved the KKT conditions for the multipliers in each of these cases as discussed above, and checked whether the
+solution satisfies the complementary-slackness conditions (S29) and the primal-feasibility conditions (S21) and
+(S22).
+First, the fulfillment of the equality conditions (S29) is assessed as follows. For each nonzero multiplier, there
+is an equality condition that needs to be satisfied. For example, if J+ > 0, J− = 0 and H+ = H− = 0, the only
+equality condition is 〈C(S)〉P = Cmax
+ex . We thus introduce the relative residual associated with this condition:
+∆eq =
+∣∣∣∣
+〈C(S)〉P − Cmax
+ex
+C max
+ex
+∣∣∣∣ . (S36)
+If there are multiple equality conditions, ∆eq is defined as the maximum over the residuals of all equality condi
+tions. Second, the fulfillment of the inequality conditions (S21) and (S22) is assessed by introducing the residual
+∆ineq = min
+{ 〈C(S)〉P − Cmin
+ex
+|Cemxin| , Cmax
+ex − 〈C(S)〉P
+|C max
+ex | , · · ·
+}
+, (S37)
+5
+
+
+where the first two terms in braces are the relative residuals of Eq. (S21), and · · · incorporates the analog for Eqs.
+(S22). If, for a given case under consideration, ∆eq = 0 and ∆ineq ≥ 0 within numerical precision, then the
+equality and inequality conditions (S29), (S21) and (S22) are satisfied, and we consider the case as admissible, see
+Fig. 5B, 6B and 4.
+Finally, the solution of the ME problem is given by the admissible case with the largest entropy, see Figs. 5, 6
+and 4.
+S2 Tests of the maximum-entropy method with bounds on synthetic data
+To test the predictive capabilities of the MEb method, we generate synthetic data for a system of N elements which
+evolve according to a given dynamics. We will consider two different models for the synthetic dynamics: The XY
+model and a model of SP particles. We denote by P = {p1, ..., pk} the set of parameters which determine the
+dynamics, generate samples of the configurations of the N elements for different choices of P, and analyzed them
+with the MEb.
+S2.1 XY model
+The XY model is a statistical-mechanical model originally introduced to describe ferromagnetic systems [5]. The
+model consists of N spins S = {s1, ..., sN } which interact pairwise, and which can be written in terms of their
+orientation angle θ by means of Eq. (S7). The Hamiltonian for this system is given by Eq. (12).
+Notice that the larger J, and the higher the energy cost for si and sj to be misaligned; similarly, the larger H,
+the higher the energy cost for si to misalign with respect to the direction of the external field.
+For a given set of parameters P = {J, H}, we initialize the system in a configuration S and let it evolve with
+a single-spin-flip Glauber dynamics, reaching equilibration after a large enough number of spin flips. Then, we
+collect T = 100 configuration samples S1, · · · , ST , with which we compute the configuration averages 〈C(S)〉ex
+and 〈M (S)〉ex, cf. Eq. (1). Given that the averages above are estimated from a finite number of samples, they
+are subjected to statistical error. We thus estimate the confidence interval for these averages, i.e., the lower and upper bounds in Eqs. (S18) and (S19), in terms of this statistical error, which we denote by σ, setting Cmax(min)
+ex =
+〈C(S)〉ex ± σ. Finally, we use these bounds in the MEb method, and obtain the inferred values of the interaction
+and external field, Jinf and Hinf, respectively.
+The procedure above is repeated Q = 100 times for each parameter configuration, resulting in an average
+and standard deviation for Jinf, Hinf, see Fig. S1: overall, the agreement between the inferred and the original
+parameter values is very good, even for small N .
+S2.2 Self-propelled model
+In the SP model, we consider N particles moving on a plane. The dynamics of particles’ velocities and positions
+is set by the following rule:
+vi(t + ∆t) = v0 Θ
+[
+α
+∑
+j∈nic
+vj(t) + β
+∑
+j∈nic
+fij + γ h + ncηi(t)
+]
+, (S38)
+xi(t + ∆t) = xi(t) + vi(t)∆t, (S39)
+where Θ is a normalization operator Θ(y) = y/|y| which keeps the velocity modulus fixed at |v| = v0, and the
+sum in Eq. (S38) runs over the nc nearest neighbors of particle i, according to a topological definition of distance.
+The first term in the square bracket in the right-hand side of Eq. (S38) makes particles that are close to each other
+move in the same direction, the second term mimics an interaction potential which accounts for excluded volume
+(vide infra), and the third term represents a uniform gradient in the direction of the unit vector h. The fourth term
+represents noise, and includes a random unit vector ηi(t), which is independent for each particle and instant of
+6
+
+
+0123456
+1
+1.5
+2
+2.5
+3
+Jinf
+0123456
+0
+3
+6
+Hx,inf
+0123456
+Hx
+-0.02
+0
+0.02
+Hy,inf
+123456
+0
+3
+6
+Jinf
+N = 12 N = 64 N = 128
+123456
+-0.02
+0
+0.02
+Hx,inf
+123456
+J
+-0.02
+0
+0.02
+Hy,inf
+B
+A
+C
+E
+D
+F
+Figure S1: Test of maximum-entropy method with bound constraints on synthetic data for the XY model.
+In (A), (B) and (C) we set Hx = Hy = 0 and show the inferred parameters Jinf, Hinf as functions of J. In (D),
+(E) and (F) we set J = 2, Hy = 0 and show the inferred parameters as function of Hx. The average and standard
+deviation of the inferred parameters are represented by circles and error bars, respectively, and solid lines represent
+the original values of J and H used in the simulation.
+time. The parameters α, β, γ tune the magnitude of the terms which they multiply. The distance-dependent force
+fij acts along the direction between i and j, eij = rij/|rij|, with rij = ri − rj, and is defined as
+fij (rij < rb) = −∞ eij ,
+fij (rb < rij < ra) = 1
+4
+rij − re ra − re
+eij ,
+fij (ra < rij < r0) = eij , fij (rij > r0) = 0,
+with ra, rb, re, r0 suitable length scales. More precisely, rb represents the particle size, r0 sets the interaction range
+in such a way that particles are insensitive to each other when their distance exceeds r0. ra and re set the magnitude
+and direction of the force fij, which is attractive and repulsive when rij > re and rij < re, respectively.
+We set the parameters α, β, γ, nc, ra, rb, re, r0 and the direction of the field h, and then we initialize the system
+by placing all the particles in an area [x′, y′] × [x′′, y′′] and by associating to each particles a (normalized) velocity
+given by the angle θi, i = 1, ..., N randomly and uniformly drawn in [0, 2π]. Next, we let the particles move
+according to Eqs. (S38) and (S39), and, after a sufficient number of iterations, we collect the configurations of
+velocities vi(t), t = 1, · · · , T , and the related normalized velocities, which are then used in the MEb method.
+We would like to stress that, unlike the XY model where the Hamiltonian has the same form and parameter
+structure as the MEb model, Eq. (12), for the SP model a direct comparison between P = {α, β, γ} and the output
+Jinf, Hinf of the MEb is no longer possible. In particular, the former model is built out of mean-field interactions,
+while the latter involves a non-mean-field interaction structure. Despite the fact that there is no one-to-one mapping
+between the parameters of the two models, the interaction parameter J in the MEb Hamiltonian (12) can be related
+7
+
+
+0 0.5 1 1.5
+0
+1
+2
+Jinf
+0 0.5 1 1.5
+0
+0.5
+1
+Hx,inf
+0 0.5 1 1.5
+γ
+-1
+-0.5
+0
+Hy,inf
+0 0.5 1 1.5 2 2.5 3
+0
+2
+4
+6
+Jinf
+N = 12 N = 64 N = 128
+0 0.5 1 1.5 2 2.5 3
+α
+-2
+-1
+0
+1
+2
+Hy,inf
+0 0.5 1 1.5 2 2.5 3
+-1
+0
+1
+Hx,inf
+A
+B
+C
+D
+E
+F
+Figure S2: Test of maximum-entropy method with bound constraints on synthetic data for the self-propelled
+model. Simulations for the self-propelled model were carried on with T = 100 samples, and for different choices
+of the parameters α and γ, with β = 0.8, T0 = 50, nc = 9, ra = 10, rb = 1, re = 1.5 and r0 = 20. In addition, we
+set hx = −hy = 1/
+√
+2, i.e., the field points in the direction −π/4. For each parameter configuration, we repeat
+the Q = 100 times. For each realization we evaluate averages, correlations and the related bounds, which are then
+used as input for the maximum-entropy method with bound constraints. We thus obtain Q estimates of the inferred
+parameters Jinf, Hinf whose average (symbols) and standard deviations (error bars) are depicted. Results obtained
+with γ = 0 and varying α are shown in (A), (B), and (C), while those obtained with α = 1.2 and varying γ are
+shown in (D), (E) and (F). The black solid lines give the best linear fit, i.e., y = 0 in (B) and (C), y = 0.3 x in (E)
+and (F). Notice that, as the size N is varied, the width of the initial area [x′, y′] × [x′′, y′′] is modified in such a
+way that the initial particle density remains equal to 10−4.
+to the parameter α in the SP dynamics, which sets the strength of the alignment between particle velocities. In
+fact, the inferred value of J appears to be positively correlated with α, see Fig. S2, indicating that the MEb model
+correctly captures the tendency of self-propelled particles to align their directions of motion. More precisely, in
+Fig. S2, we set γ = 0 and vary α, and we correctly infer a vanishing field H, while the inferred value of J is non
+null. However, Jinf seems to depend also on N and its dependence on α appears to be non-linear. On the other
+hand, by setting α = 1.2 and varying γ by fixing h directed in the direction −π/4, we correctly infer a linear
+relation between Hinf and γ, while Jinf still exhibits a slight dependence on N and γ.
+Finally, we present an additional test of the MEb method. For a given parameter configuration α = 1.2,
+β = 4, γ = 2.2 and nc = 9, we performed Q = 100 simulations of the SP with N = 60 particles and collected
+T = 360 snapshots of their positions. In an effort to emulate the positional uncertainty due to the camera pixels
+in the experiments above, for each simulation we assumed that the positions are affected by an error σ = 0.02,
+and rounded off the cell positions according to this error, see Section S6 for details. By using this positional
+uncertainty, we obtained the lower and upper bounds for the feature averages 〈C〉 and 〈M 〉, which we used to
+infer J and H with the MEb. Furthermore, we considered the connected correlation function between motional
+correlation and polarization 〈CM 〉 − 〈C〉〈M 〉. We compute this quantity both from inferred the MEb model
+above and from the data, and compare them in Fig. S3. Importantly, the MEb model is based on the average
+8
+
+
+−0.5
+0
+0 0.5
+N (〈CMy〉 − 〈C〉〈My〉)
+N (〈CMx〉 − 〈C〉〈Mx〉)
+Self-propelled model
+MEb
+Figure S3: Test of maximum-entropy method with bound constraints (MEb). Given a simulation for the
+self-propelled model, we rounded off the particle coordinates within a pixel size σ, chosen to emulate the posi
+tional uncertainty in the experiments. The resulting x and y components of the connected correlation function
+〈CM 〉 − 〈C〉〈M 〉 between the motional correlation C and the polarization M are shown (red), where each point
+corresponds to a different simulation. Because of the uncertainty resulting from the pixel size σ, the connected
+correlation above varies within a confidence interval, and the values shown have been obtained as the mean be
+tween the lowest and upper bound of the interval. The connected correlation above predicted by the MEb (black)
+is also shown, where each point corresponds to a different simulation.
+correlations and polarization 〈C〉 and 〈M 〉 only, not on their cross correlation 〈CM 〉 − 〈C〉〈M 〉: as a result, the
+MEb prediction for the connected correlation involves no free parameters. First, Fig. S3 shows a good agreement
+between model and empirical connected correlation. Second, the the MEb method reproduces quantitatively the
+negative correlation between the x and y component of 〈CM 〉 − 〈C〉〈M 〉 across multiple simulations—the larger
+the x component, the smaller the y component. Overall, the analysis above indicates that the MEb method—which
+is based on averages of empirical features only—is able to describe and capture also more complex statistical
+properties, e.g., the cross-correlation between two of such experimental features [2].
+S3 Wound-healing experiment
+For the wound-healing experiment, human cancerous epithelial cells (HeLa) from adenocarcinoma were used.
+HeLa cells stably transfected with H2B-mCherry that allows live imaging of the nucleus were cultured in DMEM
+(Dulbecco’s modified eagle medium containing glutamax) 10% fetal bovine serum (FBS) and 1% penicillin strep
+tomycin. Once confluence was reached Hela H2B cells were detached with trypsin and 0.5×106 cells were plated
+in a Fluorodish 24 h prior to the experiment. Then, a monolayer was formed and 4 scratches were done (2 in the
+vertical axis and 2 in the horizontal one) using a 200 μL pipette tip. Medium was changed twice after the scratch
+ing to remove detached and dead cells. The dishes were left in the incubator at 37 ◦C for 4 hr before starting the
+experiment. Phase contrast images were acquired every 5 min overnight with a DMi8 inverted microscope (Leica),
+at 37 ◦C with 5% CO2 atmosphere using a 10X dry objective (N A0.40phase), binning 2. In addition to phase
+contrast, mCherry fluorescence was also imaged.
+S4 Dendritic-cell experiment
+Bone marrow-derived dendritic cells (BMDCs) were prepared as previously described [11]. Briefly, mouse bone
+marrow precursors were obtained from wild type C57/B6 mice and were differentiated in vitro for 10 days with
+9
+
+
+granulocyte-macrophage colony stimulating factor-containing culture medium, obtained from transfected J558
+cells. At day 10, cells were stimulated with a pulse bacterial lipopolysaccharide (LPS) 100 ng/ml, as previously
+described [3]. The migration experiments in collagen gels were performed as previously described [10]. LPS
+stimulated BMDCs were mixed with bovine collagen type I at 3mg/ml and loaded in a custom-made chamber
+of polydimethylsiloxane. After 30 min of incubation at 37 ◦C, gel polymerization was reached and samples were
+bathed with a medium containing 200 ng/ml of CCL21. Finally, imaging was done as for the wound-healing
+experiment, but the period of acquisition was 2 min.
+S5 Analysis of motional data
+S5.1 Wound-Healing experiment
+Here we focus on the wound-healing experiment, for which the number of cells is N = 1288.
+First, we notice that the distribution of the related tracks in the observation window is not uniform: Most
+tracks are found in the right side of the observation area, see Fig. 2A, and cells tend to move along the horizontal
+direction, see Fig. 2C. This is confirmed by the scatter plots in Fig. S4: panel (A) contains the scatter plot of vx i(t)
+versus vy i(t), for all t = 1, ..., Ti and i = 1, ..., N ; panel (B) contains the scatter plot of vi(t) = |vi(t)| versus
+θi(t) for all i = 1, ..., N and t = 1, ..., Ti. From the former we see that positive velocities along the x direction are
+more likely to occur than negative ones, and the latter indicates that the density of data points is higher at θ ∼ 0.
+Further, we investigate the presence of correlations among velocities and angles. To achieve this, we consider
+the Pearson coefficient , which, for two time sequences f (i, t) and f (j, t) is defined as
+f ̃ij =
+∑
+t[f (i, t) − 〈fi〉][f (j, t) − 〈fj〉]
+√∑
+t[f (i, t) − 〈fi〉]2√∑
+t[f (j, t) − 〈fj〉]2 , (S40)
+where 〈fi〉 = ∑
+t f (i, t)/T ′ and the sums run until t = T ′ = min [T (i), T (j)]. Further, in order to assess
+time auto-correlations, we considered the auto-covariance correlation function, which, for the observable f (i, t) is
+defined as
+fˆi(τ ) =
+∑
+t[f (i, t + τ ) − 〈fi〉][f (i, t) − 〈fi〉]
+∑
+t[f (i, t) − 〈fi〉]2 , (S41)
+where the sums run unti t = T (i) − τ . As shown in Fig. S4C-F, pairwise correlations over the whole set of cell
+couples display a positive skewness for all the observables considered and the related mean (·), median (mdn(·))
+and standard deviation (std(·)) turn out to be v ̃x = 0.183 , mdn(v ̃x) = 0.103, std(v ̃x) = 0.225; v ̃y = 0.088,
+mdn(v ̃y) = 0.034, std(v ̃y) = 0.160; v ̃ = 0.139, mdn(v ̃) = 0.116, std(v ̃) = 0.202; θ ̃ = 0.109 , mdn(θ ̃) = 0.026 ,
+std(θ ̃) = 0.144. Also, the auto-covariance for vx and v tend to be positive at short times, while the auto-covariance
+for vy and θ display basically no dependence on time and fluctuate around zero, see Fig. S4G-J.
+Next, we combine the data from all tracks and times, to study the probability distributions of vx, vy and
+v. The related mean, median and standard deviation are vx = 0.063 , mdn(vx) = 0.060, std(vx) = 0.112;
+vy = −0.004, mdn(vy) = −0.003, std(vy) = 0.075; v = 0.123, mdn(v) = 0.107, std(v) = 0.080. The best fits
+for their histograms are shown in Fig. S5: The best fit for the distribution of vx is given by a normal distribution
+N (x; μ, σ) = e−(x−μ)2/(2σ2)/
+√
+2πσ2 with best-fit coefficient μ = 0.068 ± 0.005 and σ = 0.12 ± 0.01 (panel
+A), while each branch of the histogram of vy it is given by an exponential distribution Exp(−λ) with best-fit
+coefficient λ = 19 ± 1 (panel B). The distribution of the modulus of the velocity is log-normal LogN (x; μ, σ) =
+e−(ln x−μ)2/(2σ2)/
+√
+2πσ2x2 with best-fit coefficients μ = −2.22 ± 0.02 and σ = 0.65 ± 0.01 (panel C). It is worth
+stressing the qualitative different distributions of vx and vy, and the relatively fat tail of the distribution of v.
+S5.2 Dendritic-cell experiment
+In what follows we focus on the dendritic-cell experiment, for which we perform the same analyses discussed for
+the wound-healing experiment.
+10
+
+
+-0.4 -0.3 -0.2 -0.1 0 0.1 0.2 0.3 0.4 vx[μm/min]
+-0.5
+0
+0.5
+vy [μm/min]
+-3 -2 -1 0 1 2 3 θ
+0
+0.2
+0.4
+v[μm/min]
+-0.5 0 0.5 1 v ̃x
+0
+5
+10
+15
+counts
+×104
+-1 0 1 v ̃y
+0
+5
+10
+15
+counts
+×104
+-1 0 1 v ̃
+0
+5
+10
+15
+counts
+×104
+-1 0 1 θ ̃
+0
+5
+10
+15
+counts
+×104
+0 10 20 30 τ
+-1
+-0.5
+0
+0.5
+1
+vˆx(τ )
+0 10 20 30 τ
+-1
+-0.5
+0
+0.5
+1
+vˆy(τ )
+0 10 20 30
+τ
+-1
+-0.5
+0
+0.5
+1
+vˆ(τ )
+0 10 20 30 τ
+-1
+-0.5
+0
+0.5
+1
+ˆ
+θ(τ )
+D
+C
+B
+EF
+H IJ
+G
+AB
+Figure S4: Statistics of motional data for the wound-healing experiment. First row: scatter plot for the velocity
+components vy vs. vx (A) and for the velocity norm v vs. the directional angle θ (B). For the sake of clarity, in
+both panels only a 10% fraction of all available data points is shown. Second row: histograms for the pairwise
+correlation coefficient between the x-component of the velocities (C), between the y-component of the velocities
+(D), between the velocity magnitude (E), and between the angles (F). Third row: autocorrelation function for the
+x-component of the velocity (G), the y-component of the velocity (H), the magnitude of the velocity (I), and the
+angle (J). The outcomes of (a 10% fraction of) all cells are shown in different colors to give a visual representation
+of the variability of the autocorrelation.
+S5.2.1 Free environment (zone 1)
+We consider tracks in zone 1, where the cytokine concentration is negligible. As a consequence, the cellular motion
+is expected to be unbiased (see Fig. 3). This kind of analysis allows us to get a picture of the migratory abilities of
+dendritic cells in free motion, i.e., in the absence of an external stimulus. The overall number of tracks limited to zone 1 is N (1)
+Low = 54 in the low-density regime and N (1)
+High = 231 in the
+high-density regime.
+First, in Fig. S6 we assess the existence of correlations between the velocity components: panel (A) contains
+the scatter plot of vx i(t) versus vy i(t), for all i = 1, ..., N (1)
+Low and t = 1, ..., Ti; panel (B) contains the scatter plot
+of vi(t) = |vi(t)| versus θi(t) for all i = 1, ..., N (1)
+Low and t = 1, ..., Ti. In both cases, the data display a uniform
+distribution, and analogous results are obtained for the high-density case.
+As far as pairwise correlations are concerned, Fig. S6C-F shows that v ̃x, v ̃y, v ̃ and θ ̃ are all pretty symmetrically
+distributed around zero. The related mean, median and variance are v ̃x = 0.003 , mdn(v ̃x) = 0.011, std(v ̃x) =
+0.202; v ̃y = 0.001, mdn(v ̃y) = 0.009, std(v ̃y) = 0.202; v ̃ = 0.151, mdn(v ̃) = 0.121, std(v ̃) = 0.255; θ ̃ = 0.008 ,
+μ(θ ̃) = 0.008 , std(θ ̃) = 0.207. Also, the auto-covariance for all these observables (panels G-J) display basically
+no dependence on time and fluctuate around zero.
+11
+
+
+-0.4 -0.3 -0.2 -0.1 0 0.1 0.2 0.3 0.4 vx[μm/min]
+10-4
+10-3
+10-2
+10-1
+100
+frequency
+vx y = N (μ, σ)
+μ = 0.068 ± 0.005 σ = 0.12 ± 0.01
+-0.4 -0.3 -0.2 -0.1 0 0.1 0.2 0.3 0.4 vy [μm/min]
+10-4
+10-3
+10-2
+10-1
+100
+frequency
+vy |vy|
+y = Exp(λ) λ = 19 ± 1
+0 0.1 0.2 0.3 0.4 v[μm/min]
+10-4
+10-3
+10-2
+10-1
+frequency
+v
+y = LogN (μ, σ) μ = −2.22 ± 0.02 σ = 0.65 ± 0.01
+B
+C
+A
+Figure S5: Empirical distributions for cell velocities in the wound-healing experiment. Density histogram
+for the x- and y-component of the velocity, panels (A) and (B), respectively, and for the magnitude v (C) in a
+semi-logarithmic scale plot, with the related fit parameters. To highlight the symmetry of the distributions of vy,
+in (B) we overlap the histogram for its absolute value |vy| to the positive branch of the original histogram; in fact,
+vy follows an exponential distribution. Finally, vx is best fitted by a normal centered at a positive value, while the
+velocity magnitude follows a log-normal distribution.
+These results are robust with respect to the density of dendritic cells—the same conclusions are drawn in both the
+high- and low-density regimes—and suggest that we can look at tracks as Markov chains where at each time step
+we extract randomly the two components of v (and similarly, in a polar system, for v and θ). The indices of central
+position and dispersion are vx = 0.030 , mdn(vx) = 0.045, std(vx) = 1.807; vy = 0.046, mdn(vy) = 0.055,
+std(vy) = 1.863; v = 2.132, mdn(v) = 1.848, std(v) = 1.480. The probability distributions of velocities
+are shown in Fig. S7: the best fit for |vx| (panel A) and |vy| (panel B) is given by an exponential distribution
+Exp(x; λ) = λe−λx for which a least-square fit yields compatible values of lambda λ = 0.80 ± 0.04 for both
+components. The analogy of the behavior exhibited by the two components corroborates that the motion is fully
+isotropic, as evidenced by the polar histogram for θ, shown in Fig. 3C. As for the magnitude of the velocity (panel C), the best fitting function is provided by a Gumbel distribution Gumbel(x; α, β) = 1
+β e−z+e−z , where
+z = (x − α)/β, with best fitting parameters α = 1.20 ± 0.04 and β = 1.4 ± 0.1. Overall, the distributions shown
+in Fig. S7 are short-tailed, and thus expected to preserve the central-limit-theorem regularity in the large-sample
+limit.
+S5.2.2 Perturbed environment (zone 2)
+We consider tracks in zone 2, where the cytokine concentration is high. The overall number of tracks limited to zone 2 is N (3)
+Low = 75 in the low-density regime and N (3)
+High = 157 in the high-density regime. As a consequence
+of the cytokine gradient, the cellular motion is expected to be biased and, in fact, this appears clear even by eye
+inspection (see Fig. 3). In particular, there is a bias along the x direction, see the scatter plot for the velocity
+12
+
+
+-10 -5 0 5 10
+vx[μm/min]
+-10
+-5
+0
+5
+10
+vy [μm/min]
+-3 -2 -1 0 1 2 3 θ
+0
+5
+10
+15
+v[μm/min]
+0 10 20 30 τ
+-1
+-0.5
+0
+0.5
+1
+vˆx(τ )
+0 10 20 30 τ
+-1
+-0.5
+0
+0.5
+1
+ˆ
+θ(τ )
+0 10 20 30
+τ
+-1
+-0.5
+0
+0.5
+1
+vˆ(τ )
+0 10 20 30 τ
+-1
+-0.5
+0
+0.5
+1
+vˆy(τ )
+-1 0 1
+v ̃x
+0
+100
+200
+300
+400
+counts
+-1 0 1
+v ̃y
+0
+100
+200
+300
+400
+counts
+-1 0 1
+v ̃
+0
+100
+200
+300
+counts
+-1 0 1
+θ ̃
+0
+100
+200
+300
+400
+counts
+AB
+C D EF
+G H IJ
+Figure S6: Statistics of motional data for zone 1 in the dendritic-cell experiment. First row: scatter plot
+for the velocity components vy vs. vx (A) and for the velocity norm v vs. the directional angle θ (B). Second
+row: histograms for the pairwise correlation coefficient between the x-component of the velocities (C), between
+the y-component of the velocities (D), between the velocity magnitude (E), and between the angles (F). Third
+row: autocorrelation function for the x-component of the velocity (G), the y-component of the velocity (h), the
+magnitude of the velocity (I), and the angle (J). The outcomes of all cells (depicted in different colors) are all
+shown to give a visual representation of the variability of the autocorrelation. For the sake of clarity in panels (A),
+(B) (G)-(J), the data shown in this figure correspond to the low-density case, however, the high-density case yields
+analogous results.
+components vy versus vx in Fig. S8A. Also, it is clear from the scatter plots v versus θ (panel b) that the longest
+steps are typically those along the positive horizontal direction (θ = 0). The pairwise correlations (panels C
+F) exhibit distributions that are less symmetric than those in zone 1: in particular, v ̃x and v ̃ display a positive
+skewness and, overall, the indices of central position turn out to be v ̃x = 0.107 , mdn(v ̃x) = 0.078, std(v ̃x) =
+0.260; v ̃y = 0.007, mdn(v ̃y) = 0.009, std(v ̃y) = 0.270; v ̃ = 0.217, mdn(v ̃) = 0.208, std(v ̃) = 0.345; θ ̃ = 0.004 ,
+mdn(θ ̃) = 0.008 , std(θ ̃) = 0.264. Further, the auto-covariance functions for the velocity components, the velocity
+magnitude and the direction angle are still fluctuating around zero with poor dependence on time (panels G-J).
+These results are robust with respect to cell density, and suggest that the picture of the isotropic random walk
+is no longer suitable to describe the motion in zone 2.
+We now move to the analysis of the velocity distributions. We preliminary obtain vx = 0.898 , mdn(vx) =
+0.550, std(vx) = 2.066; vy = −0.053, mdn(vy) = −0.013, std(vy) = 2.031; v = 2.390, mdn(v) = 1.922,
+std(v) = 1.868. The distributions of velocities and of angles in Fig. S9 show that, while vy is still exponentially
+distributed with an average comparable to the one obtained in the free environment (zone 1), vx is no longer
+symmetric around zero. Indeed, the distribution of vx is still exponential for negative vx, while it appears to
+be half normal for positive vx. More precisely, the density histogram for vx > 0 is fitted by N1/2(x; σ) =
+√
+2/(πσ2)e−x2/(2σ2) with best-fit coefficient σ = 2.48 ± 0.03. This implies a broader dispersion for step lengths
+along the x-direction with large, positive steps getting more likely. Moreover, the distribution of the magnitude of
+the velocity is now best-fitted by a half-normal N1/2(x; σ) with best-fit coefficient σ = 3.0 ± 0.1, see Fig. S9E.
+Thus, even in zone 2 and unlike the wound-healing experiment, the distributions for vx, vy and v are well-behaved
+13
+
+
+-10 -5 0 5 10 vx[μm/min]
+10-4
+10-3
+10-2
+10-1
+100
+frequency
+vx |vx|
+y = Exp(λ) λ = 0.80 ± 0.04
+-10 -5 0 5 10 vy [μ/min]
+10-4
+10-2
+1
+frequency
+vy |vy|
+y = Exp(λ) λ = 0.80 ± 0.04
+0 2 4 6 8 10 v[μm/min]
+10-4
+10-3
+10-2
+10-1
+100
+frequency
+v√
+z2
+1 + z2
+2 zi ∼ Exp(λ), i = 1, 2 y = Gumbel(α, β) α = 1.20 ± 0.04 β = 1.4 ± 0.1
+A
+B
+C
+Figure S7: Empirical distributions for cell velocities for zone 1 in the dendritic-cell experiment. Density
+histogram for the x- and y-component of the velocity, panels (A) and (B), respectively, and for the magnitude
+v (C) in a semi-logarithmic scale plot, with the related fits (black solid line). To highlight the symmetry of the
+distributions of vx and vy, in panels (A) and (B) we show that the histogram for their absolute values |vx| and |vy|
+is nicely overlapped with the positive branch of the original histogram. Also, in order to corroborate the claim of
+an exponential distribution with mean 1/0.40 = 2.5, in panel (C) we also show the histogram for the magnitude z
+of a two-dimensional vector z whose components z1, z2 are independent and identically distributed from the same
+exponential distribution Exp(0.40): remarkably, the density histograms of z and v are nicely overlapped and well
+fitted by a Gumbel distribution.
+distributions with short tails. This indicates that in the wound-healing experiment relatively large fluctuations are
+present.
+S6 Estimate of positional uncertainty
+In this Section, we describe how we estimated the uncertainty in the cell positions resulting from a finite pixel size.
+For either experiment, we chose the grayscale image of a single, representative cell, see Fig. S10A. We then
+resampled the image as follows. For each pixel we consider its color intensity, C, and divide the pixel into four
+equal subpixels. We draw randomly the intensities ci, i = 1, · · · , 4 in each subpixel according to a multinomial
+distribution with event probability pi = 1/4, and a total number of trials equal to 4C. As a result, the average
+of the intensities across the subpixels will equal the intensity of the original pixel, i.e., 1/4 ∑4
+i=1 ci = C. By
+repeating this operation for all pixels in the original image, we produce a resampled image, for which we compute
+the cell center r, see Fig. S10B.
+By repeating the procedure above, we obtain a population of resampled images, and the fluctuations of r across
+these samples reflect the uncertainty resulting from the finiteness of pixel size in the original image. As a result, we
+14
+
+
+-10 -5 0 5 10 15
+vx[μm/min]
+-10
+-5
+0
+5
+10
+vy [μm/min]
+-3 -2 -1 0 1 2 3 θ
+0
+5
+10
+15
+v[μm/min]
+-1 0 1
+v ̃x
+0
+50
+100
+150
+200
+250
+counts
+-1 0 1
+v ̃y
+0
+100
+200
+300
+counts
+-1 0 1
+v ̃
+0
+100
+200
+300
+counts
+-1 0 1
+θ ̃
+0
+50
+100
+150
+200
+250
+counts
+0 10 20 30
+τ
+-1
+-0.5
+0
+0.5
+1
+vˆx(τ )
+0 10 20 30
+τ
+-1
+-0.5
+0
+0.5
+1
+vˆy(τ )
+0 10 20 30
+τ
+-1
+-0.5
+0
+0.5
+1
+vˆ(τ )
+0 10 20 30
+τ
+-1
+-0.5
+0
+0.5
+1
+ˆ
+θ(τ )
+GH J
+I
+AB
+C DE F
+Figure S8: Statistics of motional data for zone 2 in the dendritic-cell experiment. First row: scatter plot
+for the velocity components vy vs. vx (A) and for the velocity norm v vs. the directional angle θ (B). Second
+row: histograms for the pairwise correlation coefficient between the x-component of the velocities (C), between
+the y-component of the velocities (D), between the velocity magnitude (E), and between the angles (F). Third
+row: autocorrelation function for the x-component of the velocity (G), the y-component of the velocity (H), the
+magnitude of the velocity (I), and the angle (J). The outcomes of all cells (depicted in different colors) are all
+shown to give a visual representation of the variability of the autocorrelation. For the sake of clarity in panels (A)
+and (B), the data shown corresponds in this figure to the low-density case, however, the high-density case yields
+analogous results.
+interpret the standard deviation σ of each component of r across all samples as a rough estimate of the uncertainty
+on the cell position resulting from the finite pixel size.
+For both components, we obtain σ ∼ 0.15 μm and σ ∼ 0.07 μm for the cancer-cell and wound-healing
+experiment, respectively. The nominal cell positions are then obtained by rounding off the cell coordinates to σ:
+ri(t) → σ
+⌊ ri(t) σ
+⌋
+, (S42)
+in such a way that all positions that differ by less than σ are assigned the same nominal position, see Fig. 1.
+The cell positions obtained with (S42) are then used to compute the directions of motion according to the
+velocity definition in Section 2.1 and Eq. (7), where some of these directions are, in general, not defined because
+of the coarsening scheme described in (S42). The resulting empirical averages are obtained with Eqs. (1), (8) and
+(9): for example, the average correlation reads
+〈C(S)〉ex = 1
+NpT
+N ∑
+i<j=1
+T ∑
+t=1
+si(t) · sj(t). (S43)
+We then let all ill-defined directions of motion si(t) which enter in the right-hand side of Eq. (S43) vary between
+0 and 2π, and compute the related interval in which 〈C(S)〉ex varies. The lower and upper bounds of this interval
+15
+
+
+-8 -6 -4 -2 0 2 4 6 8 vx[μm/min]
+10-4
+10-2
+1
+frequency
+vx |vx|
+y = Exp(λ) λ = 0.94 ± 0.08 y = N1/2(σ) σ = 2.48 ± 0.03
+-8 -6 -4 -2 0 2 4 6 8 vy [μm/min]
+10-4
+10-3
+10-2
+10-1
+100
+frequency
+vy |vy|
+y = Exp(λ) λ = 0.80 ± 0.07
+10-4
+10-3
+10-2
+10-1
+100
+frequency
+0 2 4 6 8 10 v[μm/min]
+v
+y = N1/2(σ) σ = 3.0 ± 0.1
+AC
+B
+Figure S9: Empirical distributions for cell velocities for zone 2 in the dendritic-cell experiment. Density
+histogram for the x- and y-component of the velocity, panels (A) and (B), respectively, and for the magnitude v
+(C) in a semi-logarithmic scale plot, with the related fits (solid black line). To highlight the asymmetry and the
+symmetry of the distributions of, respectively, vx and vy, in panels (A) and (B) we overlap the histogram for their
+absolute values |vx| and |vy| to the positive branch of the original histogram. The comparison is fine only for vy
+which follows an exponential distribution quantitatively consistent with the one obtained for zone 1. As for vx,
+the exponential distribution works only for the negative branch, with a mean value slightly smaller than the one
+obtained in zone 1, while for the positive branch the best fit is given by a half-normal distribution. A half-normal
+distribution is also found to best-fit the distribution for the velocity magnitude.
+are the values Cmin(max)
+ex that we use in the MEb method, cf. Eq. (S18). The same procedure is used to compute
+the bounds for each component of the polarization M . The resulting numerical values for the lower and upper
+bounds for the wound-healing and dendritic-cell experiment are shown in Tables S1 and S2, respectively.
+16
+
+
+Figure S10: Estimate of the positional error. (A) Original image of a representative cell in the wound-healing
+experiment, cf. Fig. 3A. (B) Two representative images obtained by resampling the image in (A), where for each
+image the cross indicates the cell center (scale bar 5 μm).
+〈C〉min 0.16
+〈C〉max 0.49
+〈M 〉min (0.36 , -0.12)
+〈M 〉max (0.54 , 0.048)
+Table S1: Confidence intervals for the empirical averages in the wound-healing experiment. Lower and upper
+bounds for the empirical averages of the correlation C and polarization M .
+Density High Low Zone 1 2 1 2
+〈C〉min -0.086 -0.018 -0.14 -0.027
+〈C〉max 0.15 0.27 0.14 0.28
+〈M 〉min (-0.12 , 0.0025) (0.22 , -0.13) (0.036 , -0.098) (0.27 , -0.043 )
+〈M 〉max (0.0011 , 0.12) (0.37 , 0.023) (0.18 , 0.046) (0.43 , 0.12)
+Table S2: Confidence intervals for the empirical averages in the dendritic-cell experiment. Results for the
+high- and low-density case and the high- and low-cytokine region, i.e., zones 1 and 2, respectively, are presented.
+For each experimental instance, we show the lower and upper bounds for the empirical averages of the correlation
+C and polarization M .
+17
+
+
+References
+[1] M. Abramowitz and I. A. Stegun, editors. Handbook of mathematical functions: with formulas, graphs, and
+mathematical tables. National Bureau of Standards, 1972.
+[2] W. Bialek, A. Cavagna, I. Giardina, T. Mora, E. Silvestri, M. Viale, and A. M. Walczak. Statistical mechanics
+for natural flocks of birds. P. Natl. Acad. Sci. USA, 109(13):4786–4791, 2012.
+[3] M. Bretou, P. J. Sáez, D. Sanséau, M. Maurin, D. Lankar, M. Chabaud, C. Spampanato, O. Malbec, L. Barbier,
+S. Muallem, P. Maiuri, A. Ballabio, J. Helft, M. Piel, P. Vargas, and A.-M. Lennon-Duménil. Lysosome
+signaling controls the migration of dendritic cells. Science Immunology, 16(2):eaak9573, 2017.
+[4] S. F. Chen and R. Rosenfeld. A survey of smoothing techniques for ME models. IEEE Transactions on
+Acoustics, Speech and Audio Processing, 8(1):37–50, 2000.
+[5] K. Huang. Statistical Mechanics. Wiley, 2 edition, 1987.
+[6] E. T. Jaynes. Information theory and statistical mechanics. Physical Review, 106(4):620, 1957.
+[7] W. Karush. Minima of functions of several variables with inequalities as side constraints. Master’s thesis,
+Deptartment of Mathematics, University of Chicago, 1939.
+[8] J. Kazama and J. Tsujii. Maximum entropy models with inequality constraints: A case study on text catego
+rization. Machine Learning, 60(1):159–194, 2005.
+[9] H. W. Kuhn and A. W. Tucker. Nonlinear programming. Second Berkeley Symposium on Mathematical
+Statistics and Probability, https://projecteuclid.org/euclid.bsmsp/1200500213, Univer
+sity of California Press, Berkeley and Los Angeles, 1951.
+[10] P. J. Sáez, L. M. Barbier, R. Attia, H.R. Thiam, M. Piel, and P. Vargas. Leukocyte migration and deformation
+in collagen gels and microfabricated constrictions. Methods in Molecular Biology, 1749:361–373, 2018.
+[11] P. J. Sáez, P. Vargas, K.F. Shoji, P.A. Harcha, A.M. Lennon-Dumenil, and J. C. Sáez. Atp promotes the
+fast migration of dendritic cells through the activity of pannexin 1 channels and p2x7 receptors. Science
+Signaling, 506(10):eaah7107, 2017.
+[12] J. Zinn-Justin. Quantum field theory and critical phenomena. Clarendon Press, New York, 1996.
+18
