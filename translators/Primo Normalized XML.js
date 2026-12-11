@@ -1,17 +1,17 @@
 {
 	"translatorID": "efd737c9-a227-4113-866e-d57fbc0684ca",
-	"translatorType": 1,
 	"label": "Primo Normalized XML",
 	"creator": "Philipp Zumstein",
 	"target": "xml",
 	"minVersion": "3.0",
-	"maxVersion": null,
+	"maxVersion": "",
 	"priority": 100,
-	"inRepository": true,
 	"configOptions": {
 		"dataMode": "xml/dom"
 	},
-	"lastUpdated": "2026-09-02 21:00:00"
+	"inRepository": true,
+	"translatorType": 1,
+	"lastUpdated": "2026-11-24 17:17:31"
 }
 
 /*
@@ -386,7 +386,7 @@ function stripAuthor(str) {
 		// Remove year
 		.replace(/\s*,?\s*\(?\d{4}-?(\d{4}|\.{3})?\)?/g, '')
 		// Remove creator type like (illustrator)
-		.replace(/(\s*,?\s*[[(][^()]*[\])])+$/, '')
+		.replace(/(\s*(?:,\s*)?[[(](?:[^()[\]]|\[[^()[\]]*\])*[\])])+$/, '')
 		// The full "continuous" name uses no separators, which need be removed
 		// cf. "Luc, Jean André : de (1727-1817)"
 		.replace(/\s*:\s+/, " ")
@@ -444,7 +444,7 @@ function extractNumPages(str) {
 	// f., p., and S. are "pages" in various languages
 	// For multi-volume works, we expect formats like:
 	//   x-109 p., 510 p. and X, 106 S.; 123 S.
-	var numPagesRE = /\[?\b((?:[ivxlcdm\d]+[ \-,]*)+)\]?\s+[fps]\b/ig;
+	var numPagesRE = /\[?\b([ivxlcdm\d]+(?:[ \-,]+[ivxlcdm\d]+)*(?:[ \-,]*[-,])?)(?: *\])?\s+[fps]\b/ig;
 	var numPages = [];
 	let m = numPagesRE.exec(str);
 	if (m) {

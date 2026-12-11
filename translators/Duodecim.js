@@ -1,15 +1,15 @@
 {
 	"translatorID": "63ef6a3b-2e64-4d58-aedc-07b31a108928",
-	"translatorType": 4,
 	"label": "Duodecim",
 	"creator": "Shiyu Wang",
 	"target": "^https?://(www\\.(terveysportti|terveyskirjasto|kaypahoito|oppiportti|duodecimlehti)\\.fi|www\\.ebm-guidelines\\.com)/",
 	"minVersion": "5.0",
-	"maxVersion": null,
+	"maxVersion": "",
 	"priority": 200,
 	"inRepository": true,
+	"translatorType": 4,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2026-08-06 17:20:00"
+	"lastUpdated": "2026-11-24 15:37:44"
 }
 
 /*
@@ -493,7 +493,7 @@ async function scrape(doc, url, type) {
 		Zotero.debug(`scrape(): analyzing PDF candidate ${pdfLink}`);
 		const pdfFileName = pdfLink.match(/[^/]*$/)[0];
 
-		const pdfTDOImatch = pdfFileName.match(new RegExp(`${tdoi}\\w*?\\.`, 'i'));
+		const pdfTDOImatch = pdfFileName.match(new RegExp(`${ZU.quotemeta(tdoi)}\\w*?\\.`, 'i'));
 		const pdfTDOI = pdfTDOImatch ? pdfTDOImatch[0] : null;
 
 		const isMainPDF = pdfTDOI && pdfTDOI.startsWith(tdoi);

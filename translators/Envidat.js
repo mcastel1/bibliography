@@ -1,15 +1,15 @@
 {
 	"translatorID": "0f6f5164-b44b-4ef6-9c5e-e3f39637569b",
-	"translatorType": 4,
 	"label": "Envidat",
 	"creator": "Alain Borel",
 	"target": "^https://(www\\.)?envidat.ch/",
 	"minVersion": "6.0",
-	"maxVersion": null,
+	"maxVersion": "",
 	"priority": 100,
 	"inRepository": true,
+	"translatorType": 4,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2025-04-29 03:15:00"
+	"lastUpdated": "2026-11-24 15:37:44"
 }
 
 /*
@@ -106,9 +106,7 @@ async function getSearchResults(doc, checkOnly) {
 			for (let tag of tags) {
 				foundTags[tag] = [];
 				for (let rowTag of row.tags) {
-					let matcher = new RegExp(tag, "g");
-					//if (rowTag.search(tag) >= 0) {
-					if (matcher.match(rowTag)) {
+					if (rowTag.includes(tag)) {
 						foundTags[tag].push(rowTag);
 					}
 				}
