@@ -1,15 +1,15 @@
 {
 	"translatorID": "951c027d-74ac-47d4-a107-9c3069ab7b48",
+	"translatorType": 4,
 	"label": "Embedded Metadata",
 	"creator": "Simon Kornblith and Avram Lyon",
-	"target": "",
+	"target": null,
 	"minVersion": "3.0.4",
-	"maxVersion": "",
+	"maxVersion": null,
 	"priority": 320,
 	"inRepository": true,
-	"translatorType": 4,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2026-11-24 15:37:44"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*

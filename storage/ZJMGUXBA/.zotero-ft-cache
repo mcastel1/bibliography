@@ -1,0 +1,510 @@
+PHYSICAL REVIEW E 98, 032417 (2018)
+Optimal localization patterns in bacterial protein synthesis
+Jacky Nguyen and Michele Castellana*
+Laboratoire Physico-Chimie Curie, Institut Curie, CNRS UMR168, 75005 Paris, France
+(Received 25 October 2017; revised manuscript received 10 July 2018; published 27 September 2018)
+In Escherichia coli bacterium, the molecular compounds involved in protein synthesis, messenger RNAs (mRNAs) and ribosomes, show marked intracellular localization patterns. Yet a quantitative understanding of the physical principles which would allow one to control protein synthesis by designing, bioengineering, and optimizing these localization patterns is still lacking. In this study, we consider a scenario where a synthetic modification of mRNA reaction-diffusion properties allows for controlling the localization and stoichiometry of mRNAs and polysomes—complexes of multiple ribosomes bound to mRNAs. Our analysis demonstrates that protein synthesis can be controlled, e.g., optimally enhanced or inhibited, by leveraging mRNA spatial localization and stoichiometry only, without resorting to alterations of mRNA expression levels. We identify the physical mechanisms that control the protein-synthesis rate, highlighting the importance of colocalization between mRNAs and freely diffusing ribosomes, and the interplay between polysome stoichiometry and excluded-volume effects due to the DNA nucleoid. The genome-wide, quantitative predictions of our work may allow for a direct verification and implementation in cell-biology experiments, where localization patterns and protein-synthesis rates may be monitored by fluorescence microscopy in single cells and populations.
+DOI: 10.1103/PhysRevE.98.032417
+I. INTRODUCTION
+Bacterial cells exhibit a marked internal organization: Rather than uniformly filling the entire cell volume, a variety of biomolecules display distinct, specific intracellular localization patterns [1]. Notable examples are chromosome partitioning in Caulobacter crescentus [2], as well as membrane localization of permease proteins [3] and localization of cell-division proteins in a constriction ring at midcell [4] in Escherichia coli (E. coli) bacterium.
+In recent years, an increasing number of studies focused on the localization patterns of the E. coli translational machinery [5–9], which is composed of polymeric molecules— messenger RNAs (mRNAs)—and ribosomes—molecular complexes that bind to and translate mRNAs, and thus synthesize proteins. These experimental developments call for a theoretical understanding of the physical mechanisms which govern such spatial localization. In particular, despite the recent insights above, we still lack genome-wide, quantitative insights into the physical principles which would allow one to design, bioengineer and optimize such spatial-localization patterns, in an effort to control and regulate protein synthesis. In thus study, we address this matter by introducing a reaction-diffusion model for the concentrations of free ribosomes, mRNAs, and polysomes—complexes of multiple ribosomes bound to mRNAs. We show that the proteinsynthesis rate can be controlled by leveraging mRNA spatial localization and polysome stoichiometry, without resorting to alterations of mRNA expression levels. The resulting optimal profiles identify the fundamental physical features which either enhance or inhibit protein synthesis, highlighting the importance of colocalization between mRNAs and free ribosomes, and of polysome stoichiometry.
+*michele.castellana@curie.fr
+The rest of the paper is organized as follows: In Sec. II we introduce the reaction-diffusion model for the ribosome and mRNA dynamics. In Sec. III we discuss the physical constraints to which mRNA concentrations are subjected, define the protein-synthesis rate as a functional of these concentrations, and thus present the rate optimization in terms of a constrained optimization problem, whose results are presented in Sec. IV. Finally Sec. V is devoted to the discussion and physical interpretation of the optimal mRNA configurations, to the resulting quantitative gain for the protein-synthesis rate, and to an outlook on the realizations of such configurations in bioengineering experiments.
+II. REACTION-DIFFUSION MODEL
+We model an E. coli cell as a cylinder with half length and radius R, and introduce the coordinate x which runs along the long cell axis, where x = 0 corresponds to the cell center and x = to the right pole of the cell [10]; see Fig. 1(a). Given the observed symmetry between left and right half of the cell [10], we focus on the region 0 x , and introduce the one-dimensional concentration of free (F) ribosomes cF(x), where cF(x)dx is the number of ribosomes in a cell slice between x and x + dx. The reaction-diffusion equation for the concentration of F ribosomes reads [10]
+∂cF(x, t )
+∂t = DF
+[ ∂2cF(x, t )
+∂x2 vF(x ) − cF(x, t ) d2vF(x )
+dx2
+]
+− cF(x, t )
+nmax −1
+∑
+n=0
+kn
+onρn(x, t )+koff
+nmax
+∑
+n=1
+n ρn(x, t )
++
+nmax
+∑
+n=1
+βn n ρn(x, t ), (1)
+2470-0045/2018/98(3)/032417(8) 032417-1 ©2018 American Physical Society
+
+
+JACKY NGUYEN AND MICHELE CASTELLANA PHYSICAL REVIEW E 98, 032417 (2018)
+(a)
+(b)
+FIG. 1. Illustration of the Escherichia coli (E. coli) geometry and translational machinery. (a) We model an E. coli cell as a cylinder of half length and radius R, where the coordinate x runs along the long cell axis. Ribosomes are represented by red spheres, messenger RNAs (mRNAs) by green solid curves, polysomes by ribosomemRNA complexes, and the gray closed curve at midcell denotes the DNA nucleoid. (b) Schematic of the ribosome reaction process. Ribosomes bind to and translate mRNAs at a rate kn
+on (top arrow) and form polysomes with n bound ribosomes. A ribosome on a polysome can either complete mRNA translation and unbind from the mRNA at a rate koff (left arrow), or be freed before translation completion because the mRNA is degraded (green dashed curve), where βn is the degradation rate (right arrow). The total rate at which ribosomes complete translation in the right half of the cell is denoted by , while is the total rate in the right half of the cell at which ribosomes are freed from mRNAs because of mRNA degradation. Given that the total number of ribosomes is conserved, freed ribosomes may rebind to mRNAs (gray wide arrows).
+where the term in the right-hand side (RHS) in the first line represents diffusion in the presence of excluded-volume effects due to the DNA nucleoid, and DF is the diffusion coefficient. We observe that Eq. (1) describes the dynamics of F ribosomes in the presence of a given, time-independent DNA concentration profile [10]: as a result vF(x), i.e., the fraction of available volume within the DNA mesh at position x, is also fixed; see Appendix A for details. In addition to diffusion, Eq. (1) includes ribosome-mRNA reaction terms: The first term in the second line represents ribosome-mRNA binding. This quantity is proportional to the rate kn
+on at which F ribosomes bind to polysomes composed of mRNAs and n bound ribosomes, whose density is denoted by ρn. In addition, nmax denotes the maximum number of ribosomes that can be loaded on an mRNA. The second term in the second line represents unbinding of ribosomes due to translation completion, where the unbinding rate is koff , and the factor n accounts for the fact that unbinding from a polysome with
+n ribosomes can happen in n ways. Finally, the last line describes mRNA degradation, where βn is the degradation rate of polysomes with n ribosomes. We introduce the F-ribosome flux,
+J (x, t ) = −DF
+[ ∂cF
+∂x vF(x ) − cF(x, t ) dvF
+dx
+]
+, (2)
+and combine Eq. (1) with the boundary condition of zero flux at the right cell pole
+J ( , t ) = 0, (3)
+and with a constraint which enforces the conservation of the total number of ribosomes [10]
+2
+∫
+0
+dx
+[
+cF(x, t ) +
+nmax
+∑
+n=1
+nρn(x, t )
+]
+= Ntot. (4)
+Overall, the ribosome reaction processes in Eq. (1) and the conservation of the total number of ribosomes can be schematically represented by the diagram in Fig. 1(b). To introduce the protein-synthesis optimization, it is useful to recall the reaction-diffusion equations which describe the dynamics for the mRNA concentrations [10]:
+∂ρn(x, t )
+∂t = D
+[ ∂2ρn(x, t )
+∂x2 vn(x ) − ρn(x, t ) d2vn(x )
+dx2
+]
+− I(n < nmax )kn
+oncF(x, t )ρn(x, t )−koff n ρn(x, t )
++ I(n > 0)kn−1
+on cF(x, t )ρn−1(x, t )
++ I(n < nmax ) koff (n + 1) ρn+1(x, t )
++ I(n = 0) α(x ) − βn ρn(x, t ), (5)
+with no-flux boundary conditions
+−D
+[ ∂ρn
+∂x vn(x ) − ρn(x, t ) dvn
+dx
+]
+= 0 (6)
+at x = 0 and x = [10]. The term in the RHS in the first line of Eq. (5) represents diffusion, D is the diffusion coefficient, and vn is the available volume for polysomes with n ribosomes; see Appendix A for details. The terms in the second, third, and fourth line describe ribosome binding and unbinding, and they are analogous to the reaction terms in Eq. (1). The remaining terms describe synthesis of ribosomefree mRNAs with rate α(x), which is discussed in Appendix B, and mRNA degradation with rate βn. Finally, the indicator function I is equal to unity when the condition in its argument is satisfied and zero otherwise, and it singles out the terms compatible with the condition 0 n nmax.
+III. OPTIMIZATION OF PROTEIN-SYNTHESIS RATE
+We now focus on the steady state, set
+∂cF(x, t )
+∂t = ∂ρn(x, t )
+∂t = 0,
+and thus drop the time dependence in all quantities. At steady state, Eqs. (1) and (5) determine the concentrations of F ribosomes and mRNAs. In particular, the steady-state mRNA profiles are set by the reaction-diffusion, creation, and degradation processes to which mRNAs are subjected, see the RHS of Eq. (5). We observe that a synthetic alteration
+032417-2
+
+
+OPTIMAL LOCALIZATION PATTERNS IN BACTERIAL ... PHYSICAL REVIEW E 98, 032417 (2018)
+of such processes, e.g., a change of the diffusion coefficient or the inclusion of a reaction term reflecting the interaction with additional molecular species, would allow one to alter the mRNA dynamics, and thus the mRNA concentrations. One could thus imagine to induce a synthetic, steady-state mRNA profile and study the behavior of F ribosomes in the presence of these profiles by means of Eq. (1), which yields cF as a function of the mRNA densities
+ρ(x ) ≡ (ρ0(x ), . . . , ρnmax (x )).
+In particular, we will study how the protein-synthesis rate may be controlled, i.e., maximized or minimized, by altering ρ. To achieve this, we impose a set of minimal, physical conditions on the synthetic mRNA profiles above, which need to be satisfied for such profiles to be realizable. First, at steady state the overall rate of mRNA synthesis and degradation must be equal
+αtot =
+∫
+0
+dx
+nmax
+∑
+n=0
+βnρn(x ), (7)
+where
+αtot ≡
+∫
+0
+dx α(x). (8)
+Importantly, Eq. (7) may be regarded as a constraint on the total number of mRNAs, which reflects the balance between mRNA synthesis and decay at steady state. Second, the overall rate at which ribosomes bind to mRNAs must be equal to the rate at which ribosomes are freed by either mRNA unbinding, or by degradation of the mRNA molecule. This condition follows from the mRNA reactiondiffusion equations, and it can be obtained by integrating Eqs. (5) at steady state with respect to x, using the boundary conditions (6), multiplying both sides of Eqs. (5) by the ribosome loading number n, and summing with respect to 0 n nmax. As a result, we obtain the condition ∫
+0
+dx cF(x )
+nmax −1
+∑
+n=0
+kn
+onρn(x ) =
+∫
+0
+dx
+nmax
+∑
+n=1
+(koff +βn)n ρn(x ),
+(9)
+where the left-hand side denotes the binding rate, and the first and second terms in the RHS represent the rate at which ribosomes are freed from mRNAs by translation completion and mRNA degradation, respectively. In addition, the ratebalance condition (9) ensures that the concentration profile of F ribosomes is well behaved at midcell, i.e., that there is a zero F-ribosome flux at x = 0, see Appendix C for details. A further constraint results from the finite size of both F ribosomes and polysomes, which yields an upper bound for the total volume that they occupy:
+cF(x ) 4π
+3 r3 +
+nmax
+∑
+n=0
+ρn(x ) 4π
+3 r3
+n π R2 (10)
+for 0 x , where r and rn are the radii of F ribosomes and polysomes with n ribosomes, respectively, cf. Appendix A. Finally, we consider the excluded-volume effects due to the DNA nucleoid, which prevent large molecules from fitting in the DNA-rich region. In a cell slice between x and
+x + dx, the total volume occupied by polysomes of species n is ρn(x )dx 4π
+3 r3
+n. Given that vn(x ) is the probability that a polysome fits in the DNA mesh, the volume available to polysomes of species n may be estimated as π R2dx vn(x ). The condition that the occupied volume cannot exceed the available volume thus leads to the constraint
+ρn(x ) 4π
+3 r3
+n π R2vn(x ), (11)
+which holds for 0 n nmax and 0 x .
+We now consider the quantity
+[ρ] ≡ koff
+∫
+0
+dx
+nmax
+∑
+n=1
+nρn(x ), (12)
+which, according to Eq. (1), is the total rate, in the right half of the cell, at which translating ribosomes complete mRNA translation. We thus choose as a proxy for the overall protein-synthesis rate and seek for the mRNA profiles ρ that either maximize or minimize [ρ] and which satisfy conditions (7), (9), (10), and (11). From the mathematical standpoint, such constrained maximization or minimization constitutes a functional optimization problem with equality and inequality constraints, which can be studied with known methods [11,12]; see Sec. IV and Appendix D for details. The model parameters have been obtained from experimental data as follows. We consider E. coli cells in the midphase of the division cycle with a typical length of 2 = 3 μm [9], Ntot = 6 × 104 ribosomes and NmRNA = 5 × 103 mRNAs [10]. Single F-ribosome tracking provides the estimate DF = 0.4 μm2/s for the F-ribosome diffusion coefficient [9], and the available-volume profiles vF(x) have been estimated from data on intracellular DNA density profile—see Appendix A. The rate at which F ribosomes bind to polysomes of species n is taken to be
+kn
+on = k∗
+on
+(
+1− n
+N
+)
+, (13)
+where k∗
+on ≈ 6 × 10−4 μm/s is the average binding rate
+across all polysome species, N = 100 is an estimate of the maximum number of ribosomes that can be loaded on a typical mRNA [10], and the factor 1 − n/N estimates the decrease of the ribosome binding probability with respect to polysome occupancy [13]. The unbinding rate koff ≈ 2.5 ×
+10−2/s has been estimated as the inverse of the average translation-elongation time [14]. The mRNA degradation rate
+βn = β∗
+(
+1− n
+N
+)
+(14)
+has been estimated in terms of the average degradation rate β∗ ≈ 3 × 10−3/s, which corresponds to a typical mRNA lifetime of ∼5 min [15]. The factor 1 − n/N estimates the dependence of the degradation rate on the loading number n in terms of the binding probability of RNAse—the enzyme that initiates mRNA degradation [16]. In fact, mRNA degradation is the result of a competition between RNAse and ribosomes, which both bind to the 5′ end of the mRNA [17]: We estimate the probability that the 5′ site is occupied by a ribosome as the ratio between the ribosome number n and the number N of free sites on the mRNA, and thus estimate the RNAse binding probability as 1 − n/N .
+032417-3
+
+
+JACKY NGUYEN AND MICHELE CASTELLANA PHYSICAL REVIEW E 98, 032417 (2018)
+0
+20
+40
+0 0.25 0.5 0.75 1
+0
+20
+40
+0 0.25 0.5 0.75 1
+0
+20
+40
+0 0.25 0.5 0.75 1
+0
+2 × 103
+4 × 103
+0 0.25 0.5 0.75 1
+3 × 102
+6 × 102
+9 × 102
+0
+2 × 10
+−100
+0
+0 0.25 0.5 0.75 1
+0
+5 × 102
+103
+0 10 20
+0
+10
+20
+0 0.25 0.5 0.75 1
+0
+10
+20
+0 0.25 0
+0
+104
+0 0.25 0.5 0.75 1
+0
+103
+2 × 103
+0
+10
+−500
+0
+0 0.25 0.5 0.75 1
+0
+2 × 102
+4 × 102
+0 40 80 N
+0
+2 × 10
+ρρn(x)
+ρtot(x) (1/μm)
+cF(x) (1/μm)
+ρtot(x)
+cF(x)
+J(x) (1/s)
+x/
+Nn
+n
+ρρn(x)
+ρtot(x) (1/μm)
+cF(x) (1/μm)
+ρtot(x)
+cF(x)
+J(x) (1/s)
+x/
+Nn
+n
+N
+(a) (b)
+FIG. 2. Numerical estimate of the optimal profiles, total number of mRNAs and fluxes for the protein-synthesis rate maximization and minimization. (a) Results for the rate maximization. Top: Total mRNA density ρtot (x ) (green solid curve) and free-ribosome concentration cF(x ) (red dashed curve) as functions of the ratio between the coordinate x on the long cell axis and , i.e., half the cell length, in the right half of the cell; see Fig. 1(a). Middle: mRNA densities ρn(x ) as functions of x/ . The densities ρn are normalized to unit area and are thus dimensionless, and their colors correspond to those of the mRNA species in the inset, where we show the total mRNA number Nn =
+∫
+0 dxρn(x ) in the right half of the cell as a function of n. Profiles ρn such that Nn is small enough not to be visible in the inset are not shown for clarity. Bottom: free-ribosome flux as a function of x/ . (b) Results for the rate minimization, cf. (a) for details. The maximal number N of ribosomes that can be loaded on an mRNA is marked in the inset.
+IV. RESULTS
+We estimated numerically the solution of the optimization problem above by discretizing the long cell axis in L bins x1, . . . , xL, and representing all concentrations, e.g., ρ(x), as L(nmax + 1)-dimensional vectors ρ(x1), . . . , ρ(xL). The rate [ρ] and the constraints then become multivariate functions of {ρ(xi )}, and Eqs. (7), (9), (10), (11), and (12) are converted into a multidimensional constrained optimization problem, whose solution can be estimated numerically with known methods; see Appendix D for details. In what follows, we will show the optimization results for both the rate maximization and minimization, whose physical interpretation will be discussed in Sec. V.
+The results of the rate maximization are shown in Fig. 2(a), for a maximal ribosome number nmax = 48 and a bin number L = 32; see Fig. 3(a) for a convergence check of the results with respect to L. The optimal protein-synthesis rate is MAX = 728.79/s. The top panel shows a marked, overall colocalization of mRNAs and F ribosomes: the total mRNA
+density ρtot (x ) = ∑nmax
+n=0 ρn(x ) and F-ribosome profile cF(x ) are both concentrated at the cell poles. In the middle panel, we show the polysome densities ρn(x) as a function of x/ and
+the total number of polysomes of species n in the right half of the cell
+Nn ≡
+∫
+0
+dxρn(x ) (15)
+as a function of n. The polysome number Nn is peaked around two values: Ribosome-free mRNAs with n = 0, which are localized within the nucleoid, and polysomes loaded with n ∼ 12 ribosomes, which are localized at the poles. The matching colors in the top panel and inset show that the larger the ribosome loading number n, the more ρn(x) is localized outside the nucleoid—a feature which follows from the excluded-volume constraint (11). The bottom panel shows that the F-ribosome flux J (x) is negative throughout the entire right half of the cell, i.e., F ribosomes flow from the cell poles to midcell. Figure 2(b) shows the optimization results for the rate minimization, with nmax = 100 and L = 32, see Fig. 3(b) for a convergence check of the results with respect to L. The optimal protein-synthesis rate is MIN = 704.96/s, which is ∼3% smaller than the maximal rate MAX. Unlike the maximization above, the top panel shows that mRNAs are antilocalized from F ribosomes: The total mRNA profile is mostly concentrated
+032417-4
+
+
+OPTIMAL LOCALIZATION PATTERNS IN BACTERIAL ... PHYSICAL REVIEW E 98, 032417 (2018)
+0
+2 × 103
+4 × 103
+0 0.25 0.5 0.75 1
+4 × 102
+6 × 102
+8 × 102
+0
+2 × 10
+4 × 10
+−102
+−5 × 101
+0
+0 0.25 0.5 0.75 1
+−10
+−5 × 101
+0 0.25 0.5 0.75 1
+0
+5 × 102
+103
+0 10 20
+0
+5 × 10
+0
+104
+0 0.25 0.5 0.75 1
+0
+103
+2 × 103
+0
+10
+−4 × 102
+−2 × 102
+0
+0 0.25 0.5 0.75 1
+−4 × 10
+0
+2 × 102
+4 × 102
+0 40 80
+0
+2 × 10
+ρtot(x) (1/μm)
+cF(x) (1/μm)
+ρtot(x), L = 16
+/μm)
+c ) (1/μm)
+ρtot(x), L = 32
+cF(x), L = 16
+cF(x), L = 32
+J(x) (1/s)
+L = 16 L = 32
+Nn
+n
+L = 16 L = 32
+ρtot(x) (1/μm)
+cF(x) (1/μm)
+ρtot(x), L = 16
+x /μm)
+c m)
+ρtot(x), L = 32 cF(x), L = 16 cF(x), L = 32
+J(x) (1/s)
+L = 16
+(x) (1/
+L = 32
+Nn
+n
+L = 16
+N
+n
+L = 32
+(a) (b)
+FIG. 3. Convergence of the discretization of the reaction-diffusion equations with respect to the number of bins. (a) Total mRNA and free-ribosome densities (top), mRNA number (middle), and free-ribosome flux for the protein-synthesis rate maximization, with L = 16, nmax = 24, and with L = 32, nmax = 48 discretization bins and maximum number of ribosomes per mRNA, cf. Fig. 2(a) for details. (b) Same as (a) for the minimization of the protein-synthesis rate, where nmax = 100 for both L = 16 and L = 32; cf. Fig. 2(b).
+at midcell, while F ribosomes are localized at the poles. In the middle panel, the main plot shows that the larger the ribosome number n, the more the density ρn(x) is localized at the cell poles, cf. Fig. 2(a). The polysome distribution in the inset is mostly concentrated around n = 0, with an additional peak at n ∼ 75, and the bottom panel shows that the F-ribosome flux is directed toward the cell center.
+V. DISCUSSION
+The recent interest in intracellular localization of messenger RNAs (mRNAs) in both eukaryotic [18] and prokaryotic [5,6,19,20] organisms has led to growing investigations on the connection between mRNA localization and cellular functions. These include sorting of different protein products to specific subcellular locations [21], such as cotranslational membrane insertion of nascent proteins by mRNAs localized near the membrane [7,22]. In this study, we analyze the impact on the proteinsynthesis rate of spatial localization and stoichiometry of mRNAs in E. coli bacterium. We consider the reaction-diffusion dynamics for free (F) ribosomes and mRNAs, written in terms of the reaction-diffusion equations for their concentrations in the presence of a given DNA concentration profile. Such dynamics set the localization profiles of F ribosomes, mRNAs, and polysomes, i.e., mRNAs loaded with multiple bound ribosomes, and determine the polysome stoichiometry—the distribution of polysomes with different loading numbers [10]. We investigate a scenario where a synthetic modification of
+mRNA reaction-diffusion properties allows for controlling the localization of mRNAs and polysomes and their stoichiometry. Free ribosomes would then obey a reaction-diffusion dynamics in the presence of a given configuration of mRNA and polysome concentration profiles, and the protein-synthesis rate would be a functional of such concentrations. We then seek the mRNA and polysome profiles that either maximize or minimize such synthesis rate, and which satisfy a set of fundamental physical conditions. Such conditions imply, for example, a constraint on the total number of mRNAs, and thus on their expression levels.
+The results of this functional, constrained optimization problem in Fig. 2(a) show that the profiles that maximize the synthesis rate bear a striking resemblance to those resulting from the full, reaction-diffusion dynamics of F ribosomes, mRNAs, and polysomes, which supposedly represent the actual profiles in live E. coli cells [5,10]. In this optimal solution, the synthesis rate is enhanced by colocalizing F ribosomes and heavily loaded polysomes at the cell poles. In addition, the optimal polysome distribution in Fig. 2(a) may be interpreted as follows. As shown in Appendix E, the constraints of the optimization problem imply that the following combination of protein-synthesis and mRNA-degradation rates
+(
+1 + k∗
+on αtot
+β∗koff
+)
++ (16)
+032417-5
+
+
+JACKY NGUYEN AND MICHELE CASTELLANA PHYSICAL REVIEW E 98, 032417 (2018)
+is approximately constant throughout the optimization, where
+[ρ] ≡
+nmax
+∑
+n=1
+βnnNn (17)
+denotes the total mRNA degradation rate, see Fig. 1(b). It follows that the protein-synthesis rate mat be enhanced by either increasing itself (I), or by decreasing (II). These two mechanisms allow us to interpret the polysome distribution in the inset of Fig. 2(a): The peak around heavily loaded polysomes n ∼ 12 enhances the synthesis rate , and thus reflects the optimization strategy I, while the peak at n = 0 hinders the mRNA degradation rate , see mechanism II. Finally, we observe that, while large polysomes are segregated from midcell due to excluded-volume effects of the DNA nucleoid, the optimization leverages the capability of small, ribosome-free mRNAs to penetrate into the nucleoid by localizing them at midcell. This localization pattern creates an efficient ribosome-recycling process, where ribosomes that unbind from polysomes at the poles flow at midcell and rebind to ribosome-free mRNAs to initiate new translations.
+The minimization of the synthesis rate is achieved by means of a segregation of F ribosomes away from mRNAs, which are mostly localized at the poles and midcell, respectively; see Fig. 2(b). The polysome stoichiometry in Fig. 2(b) allows for an interpretation along the lines of the one given for the rate maximization, where mechanisms I and II now correspond to minimization of and maximization of , respectively. First, most polysomes are loaded with a small number of ribosomes, thus reducing the protein-synthesis rate according to mechanism I. In addition, such a small loading number allows polysomes to localize within the nucleoid at midcell, where the excluded-volume effects due to the DNA prevent F ribosomes from penetrating in the polysome-rich region, thus lowering further the synthesis rate , in line with mechanism I. Second, Eq. (17) shows that the number Nn of polysomes of species n enters in with the weight nβn: It follows that may be maximized by concentrating the polysome distribution at n = N/2, where nβn ∝ n(1 − n/N ) is maximal. As a result, mechanism II would justify the existence of a peak in the polysome distribution at large values of n ∼ N/2, such as the one located at n ≈ 70 in the inset of Fig. 2(b).
+Finally, we discuss the physical origin for the ∼3% difference between the maximal and minimal synthesis rates above. The smallness of this difference can be understood by observing that the time for an F ribosome to diffuse through the entire cell, i.e., (2 )2/DF ≈ 20 s, is significantly shorter than the average mRNA lifetime 1/β∗ ≈ 5 min. As a result, localizing mRNAs in a specific intracellular region will have a small effect on the protein-synthesis rate, because ribosome diffusion is fast enough that an F ribosome is likely to reach, bind to, and translate the mRNA before this decays, no matter where the mRNA is localized.
+To summarize, our analysis provides an alternative means of controlling protein-synthesis rate in bacterial cell biology that does not resort to alterations of mRNA expression levels, and that leverages uniquely mRNA localization
+patterns and stoichiometry. Our study may provide some guidance for bioengineering efforts on the E. coli translational machinery, highlighting the importance of ribosomemRNA localization for the protein-synthesis rate, and targeting the optimal localization patterns and stoichiometries of mRNAs and polysomes. First, such localization patterns may be engineered by constructing mRNA sequences that code for proteins which bind to given intracellular sites, thus bringing mRNAs close to specific locations [7]. Second, the insertion of nonoptimal codons which slow down translation may cause ribosome accumulation on specific mRNA chains, thus increasing their ribosome loading number, and ultimately allowing for a synthetic control of polysome stoichiometry [23]. The resulting mRNA localization patterns and proteinsynthesis rates may be monitored and quantified by fluorescence microscopy in single cells and populations [5,24], thus allowing for a quantitative experimental verification of the model predictions. In particular, despite the fact that the relatively small predicted difference in the synthesis rate is likely to be irrelevant in a single cell because of a variety of factors, e.g., thermal noise, fluctuations, and others, this difference may be amplified on a multicellular level. Namely, if the engineered localization pattern in the parent cells could be reproduced in the daughter cells across a sufficiently large number of cell cycles, the effects of localization may be detected on the scale of a bacterial population by measuring, for example, the population size as well as the total protein yield in the population.
+ACKNOWLEDGMENTS
+We thank J.-F. Joanny, S. A. Lira, K. Papenfort, S. van Teeffelen, and N. S. Wingreen for useful discussions. The numerical calculations presented in this work were performed on computational resources supported by the Princeton Institute for Computational Science and Engineering (PICSciE), the Office of Information Technology’s High Performance Computing Center and Visualization Laboratory, and the LewisSigler Institute for Integrative Genomics at Princeton University. This work was granted access to the HPC resources of MesoPSL financed by the Region Île de France and the project Equip@Meso (Reference No. ANR-10-EQPX-29-01) of the programme “Investissements d’Avenir” supervised by the Agence Nationale pour la Recherche.
+APPENDIX A: AVAILABLE VOLUME
+In what follows, we report a summary of the availablevolume estimate presented in Ref. [10], to which we refer for additional details. Given that F ribosomes have a finite diameter, they are subjected to excluded-volume effects due to the DNA, whose polymeric structure is strongly compacted in the nucleoid at midcell [7]. The probability that a diffusing F ribosome fits into the DNA mesh at position x is denoted by vF(x), and is estimated as follows—see Ref. [10] for details. Based on experimental DNA-fluorescence profiles, we introduce the local density of DNA length
+φ(x) ∝ 1
+1 + exp[20(x/ − 1/2)] , (A1)
+032417-6
+
+
+OPTIMAL LOCALIZATION PATTERNS IN BACTERIAL ... PHYSICAL REVIEW E 98, 032417 (2018)
+2.5 × 104
+2.7 × 104
+102 103
+2.62 × 104
+2.65 × 104
+102 103 104 105
+1 + k∗
+on αtot
+∗koff Ω + Φ (1/s)
+t
+1+
+k∗
+on αtotNtot 2∗
+1 + k∗
+on αtot
+∗koff Ω + Φ (1/s)
+t
+1+
+k∗
+on αtotNtot 2∗
+(a)
+(b)
+FIG. 4. Illustrative numerical check of Eq. (E2). (a) Check for the protein-synthesis maximization, with L = 16 and nmax = 24. The left-hand side of Eq. (E2) (red dots) is shown as a function of the number t of steps in the optimization, together with the right-hand side of Eq. (E2) (black line). (b) Same as (a) for the minimization, with L = 16 and nmax = 100.
+where the proportionality constant is determined by the nor
+malization condition 1 ∫
+0 dx φ(x) = L
+V , L = 1.5 mm is the
+total DNA plectoneme length [6], and V = 1.2 μm3 is the volume of the nucleoid [7]. The available volume reads [10]
+vF(x ) = exp[−π r2φ(x )/4], (A2)
+where r 10 nm is the ribosome radius [25]. Similarly, the available volume for polysomes is
+vn(x ) = exp
+[
+−π r2
+n φ(x )/4
+]
+, (A3)
+where the polysome radius rn is estimated with the relation r2
+n = r2
+R + n r2, and rR = 20 nm is the typical radius of gyration of an mRNA molecule [26].
+APPENDIX B: MRNA SYNTHESIS RATE
+The quantity α(x) describes the rate at which mRNAs are transcribed at position x, and its profile was chosen to be proportional to the DNA density φ(x) in Eq. (A1). The proportionality constant was estimated in terms of the total number of mRNAs per cell, NmRNA, and of the average mRNA degradation rate β∗ introduced in Section III, by means of the relation 2
+∫
+0 dx α(x )/β∗ = NmRNA [10].
+APPENDIX C: FREE-RIBOSOME FLUX AT MIDCELL
+In what follows, we will show that the constraint (9) ensures that there is no F-ribosome flux at midcell, consistently with the left-right symmetry of the cell. By integrating the steady state of Eq. (1) with respect to x between x = 0 and
+x = and using Eq. (2), we obtain
+J ( ) − J (0) =
+∫
+0
+dx
+[
+−cF(x )
+nmax −1
+∑
+n=0
+kn
+onρn(x )
++
+nmax
+∑
+n=1
+(koff + βn ) n ρn(x )
+]
+= −J (0),
+where in the second line we used Eq. (3). As a result, the constraint (9) implies that the F-ribosome flux at midcell vanishes, i.e., J (0) = 0.
+APPENDIX D: NUMERICAL OPTIMIZATION
+The optimization of the protein-synthesis rate [ρ] was performed with the NLopt package [27] by using a gradientbased, sequential least-square quadratic programming algorithm, which allows for a constrained optimization with both equality constraints, Eqs. (7) and (9), and inequality constraints, Eqs. (10) and (11) [28]. Both equality and inequality constraints allow for a user-defined numerical tolerance, which is used to assess the constraint fulfillment during the optimization procedure. The initial profiles for the optimization procedure were obtained from the steady state of the reaction-diffusion Eqs. (1), (3), (4), (5), and (6).
+APPENDIX E: RELATION BETWEEN PROTEIN-SYNTHESIS AND MRNA-DEGRADATION RATE
+In what follows, we will derive an approximate relation between the total rate of protein synthesis and the total mRNA
+032417-7
+
+
+JACKY NGUYEN AND MICHELE CASTELLANA PHYSICAL REVIEW E 98, 032417 (2018)
+degradation rate. We rewrite constraint (9) as ∫
+0
+dx
+nmax
+∑
+n=1
+(koff + βn)n ρn(x ) ≈
+NF 2
+nmax −1
+∑
+n=0
+kn
+onNn ≈
+NF k ∗
+on
+2 β∗
+nmax
+∑
+n=0
+βnNn = (E1)
+k∗
+on αtot
+2 β∗
+NF =
+k∗
+on αtot
+2 β∗
+(
+Ntot − 2
+nmax
+∑
+n=1
+nNn
+)
+,
+where in the second line we used Eqs. (9) and (15) and observed that, because of the relatively fast diffusion of F
+ribosomes, the F-ribosome concentration is approximately uniform over the cell: as a result, we replaced cF(x) with NF/(2 ), where NF ≡ 2
+∫
+0 dxcF(x ) is the total number of F
+ribosomes in the cell. In the third line we replaced the upper bound of the sum with nmax and used Eqs. (13) and (14) to rewrite kn
+on in terms of the degradation rate βn. In the fourth line we used constraint (7) and Eq. (8), and in the fifth line we used the condition (4) for the total number of ribosomes. We now combine Eq. (E1) with the definition (12) and obtain
+(
+1 + k∗
+on αtot
+β∗koff
+) +
+nmax
+∑
+n=0
+βnnNn ≈ k∗
+on αtot Ntot
+2 β∗
+, (E2)
+which, combined with the definition (17), implies that the quantity in Eq. (16) is approximately constant throughout the optimization, cf. Fig. 4 for an illustrative numerical check.
+[1] A. Gahlmann and W. E. Moerner, Nat. Rev. Microbiol. 12, 9 (2014). [2] J. L. Ptacin et al., Nat. Cell. Biol. 12, 791 (2010). [3] K. Nevo-Dinur, A. Nussbaum-Shochat, S. Ben-Yehuda, and O. Amster-Choder, Science 331, 1081 (2011). [4] G. Fu et al., PLoS ONE 5, e12680 (2010). [5] I. Golding and E. C. Cox, Proc. Natl. Acad. Sci. USA 101, 11310 (2004). [6] J. Mondal, B. P. Bratton, Y. Li, A. Yethiraj, and J. C. Weisshaar, Biophys. J. 100, 2605 (2011). [7] S. Bakshi, A. Siryaporn, M. Goulian, and J. C. Weisshaar, Mol. Microbiol. 85, 21 (2012). [8] S. Bakshi, H. Choi, J. Mondal, and J. C. Weisshaar, Mol. Microbiol. 94, 871 (2014). [9] A. Sanamrad et al., Proc. Natl. Acad. Sci. USA 111, 11413 (2014). [10] M. Castellana, S. Hsin-Jung Li, and N. S. Wingreen, Proc. Natl. Acad. Sci. USA 113, 9286 (2016). [11] W. Karush, Minima of functions of several variables with inequalities as side constraints, Master’s thesis, Deptartment of Mathematics, University of Chicago 1939. [12] H. W. Kuhn and A. W. Tucker, Nonlinear programming, in Proceedings of the 2nd Berkeley Symposium on Mathematical Statistics and Probability, edited by J. Neyman (University of California Press, Berkeley, 1951). [13] H. Zouridis and V. Hatzimanikatis, Biophys. J. 92, 717 (2007).
+[14] M. Siwiak and P. Zielenkiewicz, PLoS ONE 8, e73943 (2013). [15] J. A. Bernstein, P.-H. Lin, S. N. Cohen, and S. Lin-Chao, Proc. Natl. Acad. Sci. USA 101, 2758 (2004). [16] G. A. Mackie, Nat. Rev. Microbiol. 11, 45 (2013). [17] H. Chen, K. Shiroguchi, H. Ge, and X. S. Xie, Mol. Syst. Biol. 11, 781 (2015). [18] H. Chabanon, I. Mickleburgh, and J. Hesketh, Brief. Funct. Genomics 3, 240 (2004). [19] M. Pilhofer, M. Pavlekovic, N. M. Lee, W. Ludwig, and K.-H. Schleifer, Syst. Appl. Microbiol. 32, 186 (2009). [20] A. R. Buxbaum, G. Haimovich, and R. H. Singer, Nat. Rev. Mol. Cell Bio. 16, 95 (2014). [21] S. Kannaiah and O. Amster-Choder, BBA - Mol. Cell Res. 1843, 1457 (2014). [22] E. Korkmazhan, H. Teimouri, N. Peterman, and E. Levine, Proc. Natl. Acad. Sci. USA 114, 13424 (2017). [23] S. Pechmann, F. Willmund, and J. Frydman, Mol. Cell 49, 411 (2013). [24] N. Kourtis and N. Tavernarakis, PLoS ONE 4, e4547 (2009). [25] M. Kaczanowska and M. Rydén-Aulin, Microbiol. Mol. Biol. R. 71, 477 (2007). [26] A. Gopal, Z. H. Zhou, C. M. Knobler, and W. M. Gelbart, RNA 18, 284 (2012). [27] S. G. Johnson, The NLopt nonlinear-optimization package, retrieved from http://ab-initio.mit.edu/nlopt (2010). [28] D. Kraft, ACM Trans. Math. Softw. 20, 262 (1994).
+032417-8

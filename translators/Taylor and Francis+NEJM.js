@@ -1,15 +1,15 @@
 {
 	"translatorID": "dac476e4-401d-430a-8571-a97c31c3b65e",
+	"translatorType": 4,
 	"label": "Taylor and Francis+NEJM",
 	"creator": "Sebastian Karcher",
 	"target": "^https?://(www\\.)?(tandfonline\\.com|nejm\\.org)/",
 	"minVersion": "3.0",
-	"maxVersion": "",
+	"maxVersion": null,
 	"priority": 100,
 	"inRepository": true,
-	"translatorType": 4,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2026-11-04 17:14:59"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*

@@ -1,15 +1,15 @@
 {
 	"translatorID": "63ef6a3b-2e64-4d58-aedc-07b31a108928",
+	"translatorType": 4,
 	"label": "Duodecim",
 	"creator": "Shiyu Wang",
 	"target": "^https?://(www\\.(terveysportti|terveyskirjasto|kaypahoito|oppiportti|duodecimlehti)\\.fi|www\\.ebm-guidelines\\.com)/",
 	"minVersion": "5.0",
-	"maxVersion": "",
+	"maxVersion": null,
 	"priority": 200,
 	"inRepository": true,
-	"translatorType": 4,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2026-11-24 15:37:44"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*

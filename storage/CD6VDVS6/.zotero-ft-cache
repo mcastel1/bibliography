@@ -1,0 +1,999 @@
+Liquid crystalline order and its impact on shape
+evolution of fluid lipid membranes
+Ingo Nitschke1, Maik Porrmann1, and Axel Voigt1,2,3,*
+1Institut fu ̈r Wissenschaftliches Rechnen, Technische Universita ̈t Dresden, 01062 Dresden, Germany 2Center for Systems Biology Dresden (CSBD), Pfotenhauerstr. 108, 01307 Dresden, Germany 3Cluster of Excellence Physics of Life (PoL), Technische Universita ̈t Dresden, 01062 Dresden, Germany *Correspondence: axel.voigt[at]tu-dresden.de
+October 30, 2026
+We consider extensions of the classical curvature-elasticity free energy for a fluid lipid membrane, explicitly treating the liquid crystal structure of the membrane, which results from the lipid molecules that are, on average, oriented normal to the surface. Locally varying liquid crystal order leads to local variations in bending rigidities and surface viscosity and thus influences the shape evolution. This provides a multiscale coupling between the local membrane mechanics on the level of the lipids and the mesoscopic length and time scales of biological functions. Numerical simulations in the one-constant approximation demonstrate the impact of local membrane mechanics on the emerging equilibrium shapes. These shapes not only depend on the specified conserved surface area and enclosed volume, as for the classical curvature-elasticity free energy, but also the elastic parameter and are characterized by a reduced liquid crystal order at highly curved regions. The modified shapes and their varying liquid crystal order, as function of curvature, provide experimentally testable properties. Exploring the dynamic evolution demonstrate a tight coupling of tangential flow, shape evolution and liquid crystalline order. We further point to model extensions towards lipid phase separation and asymmetric lipid bilayers and biological implications.
+Significance:Multi-scale approaches for fluid lipid membranes couple liquid crystalline order and shape evolution and link the microscopic details of lipid order to the mesoscopic length and time scales of biological functions. The coupling of scales is realized by a mechanical feedback mechanism, in which geometric properties of the membrane have an impact on local liquid crystalline order and local liquid crystalline order can lead to local variations in bending rigidities and surface viscosity, and thus influence the shape evolution. Extrapolating the results for symmetric fluid lipid membranes to multi-component membranes, asymmetric lipid bilayers, and lipid-protein interactions will be key to understanding the role of local membrane mechanics in vital biological functions.
+Introduction
+In [Hel73] Helfrich proposed a curvature-elasticity free energy for a fluid lipid membrane which has become the standard continuum theory for describing such membrane shapes. Helfrich treated the membrane as a two-dimensional fluid with liquid crystalline order. This allowed him to apply the principles of liquid crystal elasticity to describe the membrane’s resistance to bending. The resulting free energy reads
+UH =
+∫
+S
+κ
+2 (H − H0)2 +κ GKdS(1)
+withSa closed surface representing the membrane,Hits mean curvature,Kits Gaussian curvature, andH 0 the spontaneous curvature,κthe bending rigidity andκ G the Gaussian bending rigidity, which Helfrich refers to as the curvature-elastic moduli. The κ
+2 H 2 andκ GKenergy contributions are analogous to the Frank–Oseen energy of the underlying liquid-crystal
+theory and represent the splay and saddle-splay terms, respectively. The spontaneous curvatureH 0 results from a possible asymmetry between inner and outer leaflet of the lipid bilayer. Additional complexity arises from the inextensibility of the membrane and the osmotic pressure balance between the cell and its surroundings that are mathematically modeled by enforcing local inextensibility ofSdirectly or conservation of global areaA=
+∫
+S dS, and conservation of enclosed volume
+V= 1
+3
+∫
+S x·νdS, whereνdenotes the normal to the surfaceS. Ifκ G is constant, the Gauss–Bonnet theorem implies that
+the integral ofκ GKis a topological constant. For symmetric lipid bilayers, i. e., in the absence of any local distinction
+1
+arXiv:2609.40113v2 [cond-mat.soft] 29 Oct 2026
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+space [μm]
+10 1 0.1 0.01 0.001 0.0001
+covalent bonds
+lipid molecules
+membranes
+cells/vesicles
+β
+0
+.5 0.667
+less ordered←→fully ordered
+θ
+Helfrich
+Beris–Edwards–Helfrich
+coarse-graining
+(fully
+ordered)
+Figure 1:Schematic description of spatial scales linking lipid orientation to membrane shape evolution. From right to left, the schematic spans the scales of covalent bonds, individual lipid molecules, fluid lipid membranes, and entire cells or vesicles. A DMPC molecule is used for visualization purposes only. The multiscale approach neglects the effects of atomic bonds, but account for the molecular orientation of individual lipids. Assuming that the molecular orientation is, on a local spatial average, perpendicular to the surface representing the lipid membrane, the angleθdescribes the deviation from this average. This determines a local order parameterβ=⟨cos 2 θ− 1
+3 ⟩, where⟨·⟩denotes the average w. r. t. a statistical distribution ofθ. Spatial coarse-graining yields the scalar order fieldβ. We consider the same color bar for the local order parameter on the scale of the lipid molecules and the coarse-grained scalar order field on the scale of the membranes and cells or vesicles. The impact of the scalar order fieldβon the bending rigidity and surface viscosity of the fluid lipid membrane, is shown by larger deformations for the Surface Beris-Edwards-Helfrich model, considered in this work, compared with the special case of a fully ordered state,β≡ 2
+3 , the ansatz adopted by Helfrich in [Hel73] for a symmetric bilayer. These dependencies influence the global geometry and dynamics of cells or vesicles, here indicated only by an equilibrium shape with varying scalar order fieldβobtained by solving the Surface Beris–Edwards–Helfrich (SBEH) model.
+between the two sides of the surface, it also holds thatH 0 =0. In the resulting setting, in which alsoκis assumed to be constant, minimizing the energy under the constraints provides a shape equation, which has been extensively studied in the axisymmetric setting, see e.g., [JGZC93; JS94; SBL91]. Numerical solutions lead to the classical Seifert shapes, which
+only depend on the reduced volumeV r =6 √
+πV(t)/A(t) 3/2. The existence of such minimizers can also be rigorously proven [MS20; KM23]. The physical background, the theoretical foundations and the computational results contributed to the success of the continuum theory of [Hel73] and its wide applicability towards describing biological functions on mesoscopic length and time scales, see [Des15] for a review. However, the relation to biological functions on mesoscopic length and time scales remains qualitative. Various experimental techniques have been used to examine the dependence between structure and mechanics. While several studies confirm the dependence of the bending rigidity as a function of local membrane properties [BSL14; Dim14], others show striking deviations from the proposed behavior [PTNN09; Gra+10; DH17; Cha+20]. In order to reveal this discrepancy, let us critically review the derivation considered in [Hel73]. Helfrich has been very explicit on the assumptions he considered to derive the curvature-elasticity free energy (1). For example, he assumes the liquid crystal to be in the fully ordered state with the director pointing in the direction of the surface normal. In the meantime various experimental studies have shown that lipids do not need to be fully ordered [DH17; Cha+20] and that liquid crystalline order has an impact on the bending properties [Cha+20]. These effects are not considered in (1) and it remains open, whether and to which extent this additional degree of freedom influences the equilibrium shapes. Another strong assumption in [Hel73] is the treatment of the fluidity of the lipid membrane. Helfrich assumes an unrestricted internal fluidity and simply considers a vanishing shear modulus. In the meantime not only bending properties have been measured but also surface viscosity in fluid lipid membranes [HS+13; FDV22]. While not important, if only the equilibrium shape is considered, experimental and computational studies [FDV22; AD09; TSMA19; RNV20; Ols23; PBV26] have confirmed that surface viscosity has an impact on the shape evolution. However, these continuous models for the dynamic evolution of fluid lipid membranes are far from being predictive, which is also partially due to limited experimental data on the dynamics. A model which accounts for liquid crystalline order and surface hydrodynamics still remains an open problem. Given the significance of the bending rigidity and surface viscosity on mesoscopic length and time scales, a deeper understanding of the role of local membrane mechanics will be key to further exploring biological functions, that occur on mesoscopic scales. This paper addresses this by suggesting a multiscale approach, which accounts for the properties of the lipids on the shape evolution of fluid lipid membranes. The different scales and their coupling are illustrated in Fig. 1. We will first review dynamic approaches based on the curvature-elasticity free energy (1), including constrained gradient flows and models which explicitly account for the solid-fluid duality of fluid lipid membranes. While the last consider
+2
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+surface viscosity, these models still treat the fluid lipid membrane as an effectively isotropic thin material. In order to also consider varying liquid crystalline order, we here aim to combine these models with an explicit treatment of the liquid crystal structure of the fluid lipid membrane. We consider a Surface Beris-Edwards–Helfrich (SBEH) model, which accounts for the local membrane mechanics of the surface liquid crystal and the surface viscosity. The model results as a special case of a general Surface Beris–Edwards–Helfrich (SBEH) model [NV25b; NV25a], where the unknowns are a surface Q-tensor Q(x, t), the surface velocityV(x, t), the surface pressurep(x, t)and the parametrization of the surfaceX(t). Considering Q=β(ν⊗ν− 1
+2 I dS)withβthe nematic order parameter for orientation in normal direction, allows to derive equations
+forβ(x, t),V(x, t),p(x, t)andX(t). The resulting model contains a bending force similar to the Helfrich models, but its parameters are not merely determined by the elastic constants but scaled byβ, and a nematic viscosity, again depending onβ. The model thereby provides a multi-scale coupling, directly linking the microscopic details of lipid order to the mesoscopic length and time scales of biological functions. We relate the approach to the classical curvature-elasticity free energy for fluid lipid membranes [Hel73] and explore the impact of the additional degrees of freedom on the dynamic evolution and the equilibrium shape, providing experimentally testable predictions.
+Methods
+Dynamic approaches based the curvature-elasticity free energy
+Besides solving the Euler–Lagrange equations to obtain the Seifert shapes [JGZC93; JS94; SBL91], dynamic approaches have been also considered. They address theL 2-gradient flow of the energy with the constraints incorporated by Lagrange multipliers. Under the above assumptions, and in case of local inextensibility and conservation of enclosed volume, the problem reads: Given an initial (closed, simply connected) surfaceS(0)via a parametrizationX(0), determine the surface velocityV=V(x, t), the Lagrange functionp=p(x, t), the Lagrange parametersλ=λ(t), and the parametrization X=X(t)by solving
+∇p+pHν+λν+V=f Bν(2a)
+DivC V=0 (2b)
+∫
+S
+V·νdS=0 (2c)
+onS=S(t)given byX(t)and∂ t X=(V·ν)ν, given an initial condition forV. Above we have introduced the bending forcef B, obtained from variation of (1), and explicitly given by
+fB =− δUH
+δX ·ν=−κ(ΔH + 1
+2 H 3 −2H K).(3)
+Above,Δ =div∇denotes the Laplace–Beltrami operator onSand div and∇the covariant derivatives, and Div C :=Tr◦∇ C is the componentwise trace divergence with∇ C =(I d S∇R3 )|S, whereI d S is the surface identity tensor field. For further details on the notation, we refer to the corresponding section of the Appendix, while for a detailed discussion on the variational derivative δ•
+δX , we refer to [NV22; NV23; NSV23]. The volume constraint is realized through the Lagrange multiplierλ, and for local inextensibility, an equation for the Lagrange functionpneeds to be solved. Approximating local inextensibility by global area conservation, the problem reduces to: Given an initial (closed, simply connected) surfaceS(0) via a parametrizationX(0), determine the surface velocityV=V(x, t), the Lagrange parametersp=p(t)andλ=λ(t), and the parametrizationX=X(t)by solving
+pH +λ+V·ν=f B (4a)
+∫
+S
+V·νHdS=0 (4b)
+∫
+S
+V·νdS=0 (4c)
+onS=S(t)given byX(t)and∂ t X=(V·ν)ν. Now both constraints are realized by Lagrange multipliers,pfor the area constraint andλfor the constraint on the enclosed volume. Both formulations significantly differ, as the latter only considers the geometric evolution of the surface, neglecting tangential motions of the material. While the resulting equilibrium shapes are the same, the evolutions differ. For the last problem, (3) and (4), which is a classical geometric evolution equation with non-local components, short and long time existence of solutions and convergence towards the equilibrium shapes can be mathematically proven [RSS26]. Similar results for the first problem (2) and (3), which is a coupled geometric evolution and surface partial differential equation problem, are not known. However, a huge literature exists on numerical schemes solving both problems, see e.g., [DLW04; BGN08; ES10; Ala+14]. A model, which accounts for the solid-fluid duality of fluid lipid membranes more explicitly, is the Surface Stokes–Helfrich (SSH) model [AD09; TSMA19]: Given an initial (closed, simply connected) surfaceS(0)via a parametrizationX(0), the
+3
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+unknowns are the surface velocityV(x, t), the surface pressurep(x, t), the Lagrange multiplierλ(t), and the parametrization X(t), which are obtained by solving
+∇p+pHν−μDiv C σ+λν+γV=f Bν(5a)
+DivC V=0 (5b)
+∫
+S
+V·νdS=0 (5c)
+onS=S(t)given byX(t)and∂ t X=(V·ν)ν, given an initial condition forV. Here,σ:=I d S∇CV+ (I d S∇CV) T = ∇v+ ∇ T v−2v ⊥ II, with shape operatorII=−∇ Cν, is the surface rate of deformation tensor, whereV=v+v ⊥νhas been decomposed into its tangentialv=I d SVand normalv ⊥ =V·νpart. Furthermoreμ >0 denotes the surface viscosity, and γ >0 is the friction coefficient. The volume constraint is realized through the Lagrange multiplierλ. The area constraint is established by the inextensibility condition (5b) and the pressurep, serving as the Lagrange function. The bending forcef Bνstill results from (3). These equations provide a more realistic approach for the dynamic evolution of fluid lipid membranes. However, the equilibrium shape is still determined by minimizers of (1) under the discussed constraints. In the friction-dominated limit, the previously consideredL 2-gradient flow (2) and (3) is obtained after appropriate rescaling, see [Bac+23] for a detailed analysis. Theoretical results for the Surface Stokes–Helfrich (SSH) model are not yet known, and also numerical schemes to solve the equations are more recent [RNV20; KV23; Ols23; Sau25; Sah25; PBV26; GN26; IPV26]. All models discussed so far are based on the curvature-elasticity free energy (1) and therefore consider bending properties which result from the assumption of an underlying fully ordered liquid crystal.
+Surface Beris–Edwards–Helfrich (SBEH) models
+In order to weaken this assumption and allow for a dynamically varying liquid crystalline structure, we derive a more general model, which contains (1) and the above dynamic models as special cases. Instead of the surface Frank–Oseen energy considered in [Hel73], we build our derivation on a surface Landau-de Gennes energy and account for an additional dissipation mechanism. Instead of the full Q-tensor, we only considerQ=β(ν⊗ν− 1
+2 I dS)withβthe nematic order
+parameter for orientation in normal direction. The free energyU = U EL +U TH consists of an elastic and a thermotropic energy, which read
+UEL =
+∫
+S
+l1
+2 ∥∇β ∥2 + κ(β)
+2 H 2 +κ G (β)KdS(6a)
+UTH =
+∫
+S
+β2
+8 12a+4bβ+9cβ 2 dS, (6b)
+where
+l1 = 1
+4 (6L1 +L 2 +L 3) ,κ(β)= 9
+4
+β2 (2L 1 +L 2 +L 3),κ G (β)=− 9
+4
+β2 (2L 1 +L 3)
+with elastic parametersL 1,L 2, andL 3, thermotropic parametersa,b, andc, and liquid crystalline order dependent bending and Gaussian bending rigiditiesκ(β)andκ G (β), respectively. The free energyUthus reflects the experimentally proposed [Cha+20] liquid crystalline order dependent bending properties. The elastic splay and saddle-splay parametersL • are in principle experimentally measurable or can be obtained by molecular dynamics simulations. The functional dependency in the thermotropic part should be considered as one example of a general local energyU TH =
+∫
+S uTH (β)dS. This provides a simple mechanism to extend the proposed model towards more tailored applications, like lyotropic liquid crystals. The full derivation of the model, based on the Lagrange-d’Alembert principle following [Bac+23; NV25b], is provided in the corresponding sections of the Appendix. The resulting model reads: Given an initial (closed, simply connected) surface S(0)via a parametrizationX(0), the unknowns are the surface velocity fieldV(x, t), the scalar fieldβ(x, t), the generalized pressure field  ̃p(x, t), the Lagrange multiplierλ(t), and the parametrizationX(t), which are obtained by solving
+∇ ̃p+ ̃pHν−Div C σ ̃ +λν+γV= κ′ (β)
+2 H 2 +κ ′
+G (β)K ∇β+ f ̃Bν, (7a)
+3 2
+M+ μξ2
+2
+β¤=l 1Δβ− κ′ (β)
+2 H 2 −κ ′
+G (β)K −u ′
+TH (β), (7b)
+DivC V=0 , (7c)
+∫
+S
+V·νdS=0 , (7d)
+4
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+onS=S(t)given byX(t)and∂ t X(t)=(V·ν)ν, and given initial condition forβ. The tangential stress tensor field σ ̃ ∈T 2Sand normal bending force field f ̃B ∈T 0Sare given by
+σ ̃ =μ 1+ ξ
+2
+β
+2
+I dS∇CV+ (I d S∇CV) T −l 1∇β⊗ ∇β=μ 1+ ξ
+2
+β
+2
+∇v+ ∇ T v−2v ⊥ II −l 1∇β⊗ ∇β, (8a)
+ ̃
+fB =−Δ(κ(β)H ) − κ(β)
+2 H H 2 −4K −div (H ∇κG (β) −II∇κ G (β) ) . (8b)
+Instead of the Surface Beris–Edwards–Helfrich model considered in [NV25b; NV25a], which involves an equation for the surface Q-tensor fieldQ, and thus requires solving a tensor-valued surface partial differential equation, (7) and (8) only require solving a scalar-valued surface partial differential equation forβ, to account for the liquid crystalline order. We still call (7) and (8) Surface Beris–Edwards–Helfrich (SBEH) model, to highlight the hydrodynamic nature, the underlying Q-tensor approach and the resulting curvature-elasticity. The structure of the equations is similar to the Surface Stokes– Helfrich (SSH) model, but with an additional equation forβ, and additional terms depending on∇βin the momentum equation, the rate-of-deformation tensor σ ̃ and the bending force f ̃B. Since only inextensible solutions are considered, the particular composition of the pressure  ̃pis immaterial. For completeness, however, we provide it here:
+ ̃
+p=p− l1
+2 ∥∇β ∥2 −u TH (β) − μξ
+2 1+ ξ
+2
+β β¤ .
+Settingξ=0 and fixingβconstant, the order parameter equation (7b) can be omitted by this constraint, and we recover the Surface Stokes–Helfrich model (3) and (5). Alternatively, if the elastic moduli do not depend onβ, i. e.,κ(β) ≡κand κG (β) ≡κ G, and we setξ=l 1 =0, then the order parameter equation (7b) decouples from the remaining equations, which also yield the Surface Stokes–Helfrich (SSH) model (3) and (5). In the friction-dominated limit, e.g. formally setting in additionμ=0 andγ=1, we obtain theL 2-gradient flow (2) and (3).
+Numerical approach to solve the dynamic equations
+(7) and (8) are discretized using an Arbitrary-Lagrangian-Eulerian (ALE) Surface Finite Element Method (SFEM) combining the approaches considered in [Bac+23; SV25; NSV26]. For the resulting special cases, e.g. (3) and (5) we consider the approaches in [KV23; Bac+23]. A detailed description is provided in the corresponding section of the Appendix. The implementation is realized within the finite element toolboxAMDiS[VV07; Wit+15], available at [Amd], which is a high level module in theDune[Bla+25] ecosystem. For an overview ofDunewe refer to [San20]. Moreover, we use the modules Dune-alugrid[Alk+16] to manage a grid with sphere topology,Dune-curvedgrid[PS22] to map this grid onto the surface by the parametrizationX h. This parametrization, as well as all other discrete functions and their bases are represented by means ofDune-functions[Eng+25]. We use Eigen [GJ+10] as a linear algebra backend, and the direct solver PARDISO as well as the multithreading framework TBB from Intel’s oneAPI [Int25]. Finally, all 3D visualizations have been created with ParaView [Aya15].
+Results
+Numerical experiments
+We present several numerical experiments, aiming to highlight the impact of the additional degrees of freedom in the proposed Surface Beris–Edwards–Helfrich model (7) and (8) on mesoscopic length and time scales. We will therefore compare the results with the Surface Stokes–Helfrich model (3) and (5), which builds on (1). Due to the high dimensionality of the parameter space, we restrict ourselves to the one-constant approximationL 1 =L, L 2 =L 3 =0. Moreover, we set ξ=0. For the simplicity of presentation, we keepμ=1, M=1, andγ=0.1 fixed. The thermotropic parameters are taken asa=0, b=−27, c=13.5, which gives an energy density with minimum atβ= 2
+3 and a metastable critical point at
+β=0. These parameters have already been considered in [NSV26]. All shapes have the area of a unit sphere. We focus on variations of the elastic constantLand the enclosed volumeV, or equivalently the reduced volumeV r = 3V
+4
+π , as in [SBL91].
+Stationary shapes
+We consider the relaxation from rotationally symmetric ellipsoid shapes withβ(x,0)= 2
+3 . The shapes are already close to the classical Seifert shapes. We consider oblate and prolate shapes and vary the reduced volumeV r and the elastic parameter L. We solve the Surface Beris–Edwards–Helfrich (SBEH) model, (7) and (8), and the Surface Stokes–Helfrich (SSH) model, (3) and (5), towards convergence. In Fig. 2 the stationary shapes are shown together withβand compared with respect to each other. The stationary shapes for the Surface Beris–Edwards–Helfrich (SBEH) model show a dependence onL. For the Surface Stokes–Helfrich (SSH) model the stationary shapes for differentLare identical and correspond to the classical Seifert shapes. As a consequence, the shapes differ between both models. We observe a clear trend, namely, stronger deviations between the
+5
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+0
+.5β 0.667
+0
+.03 0.05 0.07
+0
+.6
+0
+.7
+0
+.8
+0
+.6
+0
+.7
+0
+.8
+L Vr
+0
+.01
+Figure 2:Stationary shapes of the Surface Beris–Edwards–Helfrich (SBEH) model. (top) Oblate-like shapes. (bottom) Prolate-like shapes. We varyL∈ {0.01,0.03,0.05,0.07}andV r ∈ {0.6,0.7,0.8}. The right column shows cuts through each of the stationary shapes (black) in the corresponding row, together with a cut through the minimizer of the Helfrich energy of the same reduced volumeV r (red), obtained by solving the Surface Stokes–Helfrich (SSH) model. For the oblate-like shapes the differences in shape enlarge by increasingL. The prolate-like shapes do not significantly depend onLand are almost identical to the corresponding Seifert shapes obtained by solving the Surface Stokes–Helfrich (SSH) model.
+6
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+0 5 10 15
+0
+.4
+0
+.5
+0
+.6
+0
+.7
+∥II∥ 2
+β
+2
+3 Vr =0.6,L=0.01 Vr =0.6,L=0.03 Vr =0.6,L=0.05 Vr =0.6,L=0.07 Vr =0.7,L=0.01 Vr =0.7,L=0.03 Vr =0.7,L=0.05 Vr =0.7,L=0.07 Vr =0.8,L=0.01 Vr =0.8,L=0.03 Vr =0.8,L=0.05 Vr =0.8,L=0.07
+0
+.02 0.04 0.06
+−0.008
+−0.006
+−0.004
+−0.002
+L
+Slope
+2 4 6 8 10 12
+0
+.4
+0
+.5
+0
+.6
+0
+.7
+∥II∥ 2
+β
+Vr =0.6,L=0.01 Vr =0.6,L=0.03 Vr =0.6,L=0.05 Vr =0.6,L=0.07 Vr =0.7,L=0.01 Vr =0.7,L=0.03 Vr =0.7,L=0.05 Vr =0.7,L=0.07 Vr =0.8,L=0.01 Vr =0.8,L=0.03 Vr =0.8,L=0.05 Vr =0.8,L=0.07
+2 3
+0
+.02 0.04 0.06
+−0.008
+−0.006
+−0.004
+−0.002
+L
+Slope
+Figure 3:Order parameterβas a function of the curvature measure∥II∥ 2. We consider the equilibrium shapes of Figure 2 and sample 50 points. (left) Oblate-like shapes. (right) Prolate-like shapes. (Inset) Slope of the fitted lines. Color-coding is according to the elastic parameterL, symbols vary withV r . We observe a clear linear dependency ofβon∥II∥ 2, which does not depend on the reduced volumeV r , but only on the elastic parameterL.
+Surface Beris-Edwards-Helfrich (SBEH) model and the Surface Stokes–Helfrich (SSH) model are observed for decreasing Vr and increasingL. These differences in shape also correspond to differences in the order parameterβ, for which we observe an increase in variance for decreasingV r and increasingL. Significantly lower values forβcan be observed at regions of larger curvature∥II∥ 2, essentially at the rim of the oblate-like shapes and the caps of the prolate-like shapes. The differences are more severe for the oblate-like shapes and less pronounced for the prolate-like shapes. We argue that this is a consequence of the different curvature distributions. In order to confirm this, we sample points at all equilibrium shapes, measure the curvature∥II∥ 2 at these points and plot the value ofβagainst∥II∥ 2. In Fig. 3 these plots are shown for the oblate- and prolate-like shapes. They clearly show larger curvature values for the oblate-like shapes. The plots also indicate a linear dependency ofβon∥II∥ 2. The slope only depends onL, but not on the geometry, as can be seen in the insets, in which the extracted slope is shown. We conclude, that larger∥II∥ 2 in the geometry leads to lowerβ, which explains the different properties between the oblate-like and prolate-like shapes. The different equilibrium shapes provide an experimentally testable effect of microscopic details of lipid order on mesoscopic shapes. Also the dependency ofβon ∥II∥ 2 could be experimentally confirmed. A closer inspection shows small deviations forL=0.07 and the high curvature values of the oblate-like shape forV r =0.6, see the red circles in Fig. 3. Here, we already see the onset towards a qualitatively different behavior. For the oblate-like shapes, for even larger values ofL(not shown),βis further reduced at the rim. As a consequenceκ(β)is locally reduced at this region, allowing for high curvature at reduced cost, which further decreasesβ. This feedback mechanism can lead to the formation of a cusp withβ≈0 andκ(β) ≈0. In this parameter regime the linear dependency ofβon∥II∥ 2 no longer holds. We also observe a similar phenomenon for prolate-like shapes, albeit for larger values ofL, and concentrated around the maximum of curvature, which for prolate-like ellipsoids are the two tips. This general behavior, corresponding to a melting of the liquid crystal, is a consequence of the considered thermotropic energy and would warrant a modification of the considered state potential. We refrain from doing so here, as options are manifold, but point out that the general structure of the model allows such modifications in a simple manner.
+Dynamic evolution
+In Fig. 4 the evolution of the free energyUis shown for both models, the Surface Stokes–Helfrich (SSH) model and the Surface Beris–Edwards–Helfrich (SBEH) model. The evolution corresponds to the simulations considered in the previous section. For the Surface Stokes–Helfrich (SSH) model the free energy is the sum ofU H, withκ=κ( 2
+3 ),κ G =κ G ( 2
+3)
+andH 0 =0, andU TH withβ= 2
+3 . All curves show a decreasing energy and convergence to the stationary shape. The
+free energyUis always lower for the Surface Beris–Edwards–Helfrich (SBEH) model. The difference between the free energies for the Surface Beris–Edwards–Helfrich (SBEH) model and the Surface Stokes–Helfrich (SSH) model increases with decreasingV r and increasingL. As expected from Fig. 2 the differences are larger for the oblate-like shapes, than for the prolate-like shapes. While the demonstrated decrease in energy provides a validation of the models and the considered numerical algorithms, the lower energy curves for the Surface Beris–Edwards–Helfrich (SBEH) model also demonstrate the significance of the additional degrees of freedom on the shape evolution. In order to further highlight the differences in evolution, we consider as initial shapeS(0)a sphere of radius 1 perturbed by a spherical harmonicS(0)={r+r 0Y m
+l (φ, θ):φ∈ [0, π], θ∈ [−π, π]}. We consider the casel=5, m=3, r=1, r 0 =0.5,
+which leads to a reduced volume ofV r =0.738, and again setβ(0)= 2
+3 . As before, we compare the dynamics of the Surface Beris–Edwards–Helfrich (SBEH) model (7) and (8) to the Surface Stokes–Helfrich (SSH) model (3) and (5). In Fig. 5
+7
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+10−3 10−2 10−1 100 101
+0
+.5
+0
+.75
+1
+2
+3
+4
+5
+t
+U
+Vr =0.6
+L=0.01-SSH L=0.01-SBEH L=0.05-SSH L=0.05-SBEH L=0.03-SSH L=0.03-SBEH L=0.07-SSH L=0.07-SBEH
+10−3 10−2 10−1 100 101
+0
+.5
+0
+.75
+1
+2
+3
+4
+5
+t
+U
+Vr =0.7
+10−3 10−2 10−1 100 101
+0
+.5
+0
+.75
+1
+2
+3
+4
+5
+t
+U
+Vr =0.8
+10−3 10−2 10−1 100 101
+0
+.5
+0
+.75
+1
+2
+3
+4
+5
+t
+U
+L=0.01-SSH L=0.01-SBEH L=0.05-SSH L=0.05-SBEH L=0.03-SSH L=0.03-SBEH L=0.07-SSH L=0.07-SBEH
+10−3 10−2 10−1 100 101
+0
+.5
+0
+.75
+1
+2
+3
+4
+5
+t
+U
+10−3 10−2 10−1 100 101
+0
+.5
+0
+.75
+1
+2
+3
+4
+5
+t
+U
+Figure 4:Energy evolutions of the Surface–Beris–Edwards–Helfrich (SBEH) model compared to the Surface–Stokes–Helfrich (SSH) model for various setups in log-log scale. Different columns correspond to different values of the reduced volumeV r . In each plot we compare the evolution ofUfor four different values ofL. (top) Oblate-like shapes. (bottom) Prolate-like shapes.
+Figure 5:Comparison of evolution of the Surface Beris–Edwards–Helfrich (SBEH) model (top) and the Surface Stokes–Helfrich (SSH) model (bottom). Shown is the shapeS(t)and the liquid crystal orderβ(t)(for SBEH) at selected time instances, starting from a perturbed sphere and converging to an oblate-like shape.
+8
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+0123
+0
+2
+4
+6
+t
+U
+SBEH SSH
+0123
+−27
+−26.5
+−26
+−25.5
+t
+W2
+SBEH SSH
+0123
+0
+.000
+0
+.010
+0
+.020
+0
+.030
+t
+std(β)
+SBEH SSH
+Figure 6:Comparison of various quantities, computed for the evolutions shown in Fig. 5. (left) Energy evolutions of the Surface–Beris–Edwards–Helfrich (SBEH) model and the Surface–Stokes–Helfrich (SSH) model. (middle) Evolution of Minkowski functionalW 2 (S)as a shape measure for both models. (right) Evolution of the standard deviation as a measure for the variation ofβfor both models.
+the shapes together withβ(for the Surface Beris–Edwards–Helfrich (SBEH) model) are shown at selected time instances. Both converge to an oblate-like shape and evolve through various symmetry breaking events. While qualitatively similar, differences in shape evolution are already visible, see, e.g. the shapes att=2.1 andt=2.4. For the Surface Beris– Edwards–Helfrich (SBEH) model we also observe a decrease inβat high curvature regions, which is in accordance with the results obtained for the stationary shapes in Fig. 3. Especially the reduced order along the edges of the threefold-structure at intermediate times (betweent=0.6 andt=2.4) shows the impact on the evolution. For the Surface Beris–Edwards–Helfrich (SBEH) model it takes longer to break this symmetry and evolve towards the oblate-like shape. In order to quantify these differences, we examine the evolution of the free energyU. For the Surface Stokes-Helfrich model, this again corresponds to the sum ofU H, withκ=κ( 2
+3 ),κ G =κ G ( 2
+3 )andH 0 =0, andU TH withβ= 2
+3 . Other quantities characterizing the shape are the Minkowski functionalsW 0 (S)=V, W 1 (S)=AandW 2 (S)=
+∫
+S HdS[Mec00].
+As the enclosed volume and the surface area are conserved quantities, only the curvature-weighted integralW 2 (S)is of
+interest. As a measure forβ, we consider its standard deviation std(β)= 1
+A
+∫
+S (β− β ̄)2dS. All three quantities are shown
+in Fig. 6. Again the free energyUis decreasing over time. While for the final state the Surface Beris-Edwards-Helfrich (SBEH) model also leads to a lower energy, during the evolution this is not always the case. Significant morphological changes occur earlier in time for the Surface Stokes-Helfrich (SSH) model and reduce the energy faster. This shift in time is also clearly shown for the shape measureW 2 (S). The differences in both curves correlate with the variations inβ. The standard deviation strongly increases until the first morphological change. During this change it decreases and reaches a plateau. This plateau corresponds to the low values forβat the edges of the threefold shape (betweent=0.6 andt=2.6). The standard deviation is further decreased during the following morphological change of this shape towards an oblate. The final increase corresponds to the rearrangement ofβand the emerging lower values at the rim of the oblate. For the Surface Stokes-Helfrich (SSH) model the standard deviation is zero asβ≡ 2
+3 . Also these dynamics forβ, as well as for the shapeS provide experimentally testable results.
+Discussion
+We have extended Helfrich’s [Hel73] classical curvature-elasticity free energy and various dynamic approaches based on it by explicitly treating the liquid crystal structure of the fluid lipid membrane. This replaces the Helfrich energy (1) by an elastic energy (6a) for a surface Q-tensor field aligned with the surface normal field. The dynamic equations are derived using the Lagrange–d’Alembert principle considering this energy and a thermotropic energy (6b) and various flux potentials, such as the nematic viscous flux potential, the external friction-damping flux potential, the immobility flux potential, as well as constraints on inextensibility and enclosed volume. The derived system of equations is a special case of the Surface Beris–Edwards–Helfrich model [NV25b]. However, it is significantly simpler, as instead of the full surface Q-tensorQ, only the scalar order fieldβis considered. The structure of (7) and (8) is thus similar to the Surface Stokes–Helfrich (SSH) model (3) and (5) with parameters depending onβ, additional terms containing∇β, and an additional evolution equation forβ. Fixingβconstant leads to the Surface Stokes–Helfrich (SSH) model (3) and (5). In the friction-dominated limit we obtain theL 2-gradient flow (2) and (3). The proposed Surface Beris–Edwards–Helfrich (SBEH) model (7) and (8) significantly differs from these special cases. It no longer treats the fluid lipid membrane as a homogeneous, isotropic thin material structure, but introduces a scale coupling between the microscopic details of lipid order and the mesoscopic length and time scales of shape evolution. This coupling is in both directions and thus provides a mechanical feedback mechanism. Locally varying liquid crystal order leads to local variations in bending rigidities and surface viscosity and thus influences the shape evolution, and the geometric properties of the shape influence the liquid crystal order. Numerical solutions of the model confirm these multiscale couplings. Within the considered parameter space high curvature regions lead to reduced liquid crystal order. In turn, this reduced order locally reduces the bending rigidity and in principle thus allows for even higher curvature. Only the constraints on local inextensibility and conservation of enclosed volume restrict this feedback mechanism from amplifying.
+9
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+As a consequence, the equilibrium shapes differ from minimizers of the Helfrich energy (1) under constraints on local inextensibility or global area and conservation of the enclosed volume. While for the classical problem the shape only depends on the reduced volumeV r , it now depends also on the elastic parameters. As a result of the interplay between the elastic and thermotropic energy, curvature and liquid crystal order can be balanced, leading to different shapes with varying liquid crystal order. The overall energy is reduced for these new shapes. The differences to the classical Seifert shapes (shown in red in Fig. 2) enhance for decreasing reduced volumesV r and increasing elastic parameterL. We have explored this only for the one-constant approximationL=L 1,L 2 =L 3 =0. Going beyond this special case will introduce additional weighting between the different curvature contributionsκ(β)H 2 andκ G (β)K, which can stabilize different shapes [ES10; BGN17; SV25; SNV25]. Also the dynamics is affected by these mechanisms, essentially leading to a delay in shape evolution (shown in Fig. 6 forUandW 2 (S)). While explored systematically only for the equilibrium shapes, also the considered dynamic shapes indicate a strong dependency of liquid crystal orderβon the curvature of the fluid lipid membrane∥II∥ 2. For equilibrium shapes a linear decrease, with slope depending onL, is extracted. All these general features, modified equilibrium shapes with varying liquid crystal order, as well as a decreasing liquid crystal order with curvature, call for experimental validation. The general trends shown in Fig. 2 and Fig. 3 can guide such experiments to confirm the impact of liquid crystalline order also in real systems. The proposed model provides a multiscale coupling between the local membrane mechanics on the level of the lipids and the mesoscopic length and time scales of biological functions. Here, we considered only symmetric fluid lipid membranes and a thermotropic energy with a minimum at the fully ordered stateβ= 2
+3 and a metastable critical point atβ=0. However,
+the model allows for a general local potentialu TH (β). A key step towards more quantitative results would certainly be a modification of this potential tailored to lipid bilayers, and the determination of the functional form and coefficients either experimentally or by theoretical deduction from molecular interactions. Early attempts in this direction have been considered in [See77; Ja ̈81]. They rely on order parameters and their influence on fluid lipid membranes. Such lipid-related order parameters exist at multiple scales, see [MGD25] for a review. We here neglect intramolecular parameters (e.g. orientational order of specific covalent bonds or conformational changes) and only consider molecular parameters (e.g. orientation of the lipid molecules) and collective parameters (the overall contribution to membrane deformation). These order parameters are experimentally accessible and allow for tuning the thermotropic energy and validation of its impact on shape evolution for specific lipid molecules. With further modifications ofu TH (β), also phase separation becomes feasible, providing another mesoscale property critically influencing protein localization, signaling, and trafficking [SS11]. Combinations with coarse-grained two-phase models [JL96; JLS00; KGL01; LRV09; ES10; BGN17; Bac+23; SV25] or their extensions to multi-phase systems can account for compositional diversity, which gives rise to lateral heterogeneity and even richer phase behavior. As already pointed out in [NSV26], an extension to asymmetric fluid lipid membranes can be realized by additional degrees of freedom which couple the surface Q-tensorQand the surface normalνto break the symmetry. Flexoelectric polarization [GV84; Bar+86; AI93] realizes such couplings and allows to express the spontaneous curvatureH 0 in terms of these coupling terms and the liquid crystal orderβ. More quantitative results and presumably stronger deviations from the Surface StokesHelfrich (SSH) model probably also require to take area changes into account, as the area per lipid also depends on the liquid crystalline orderβ. This requires weakening the local inextensibility constraint, e.g. by accounting for variations in thickness, as addressed in [SV26], and/or area growth/shrinkage, as addressed in [KV24; PBV26]. In both cases, the variations will need to depend onβ. Such terms are not considered in the Landau-de Gennes thermotropic energyU TH in (16). Other possible extensions consider the fluid lipid membrane as a composite structure made of two distinct monolayers coupled by inter-monolayer friction [SL93; TSMA19]. Combining this mechanism with explicit treatment of liquid crystal order of both leaflets provides additional mechanisms to couple local membrane mechanics with biological functions.
+Appendix
+Notation
+As we are dealing with tensor-fields on surfaces and the evolution of these surfaces, some notation from differential geometry is required. We assume that the time-dependent moving surfaceS=S(t) ⊂R 3 is sufficiently smooth and parameterizable into the 3-dimensional Euclidean space, e. g., by a parameterizationX(t)=X(t,·,·):R 2 ⊃ U → S|t , or more generally, by a collection of parameterizations providing an open cover ofS. Let bex(t) ∈ S(t), characterized by the existence of (y 1, y2) ∈ Usuch thatx(t)=X(t, y 1, y2)holds. Throughout this paper, we assume thatShas no boundaries. Tensor fields in TnR3|S are considered exclusively on the surface. Coordinate invariance, and the resulting freedom in the choice of frame, allow for an interpretation as a Cartesian frame for the tensor fields. For instance, we could writeW=W Ae A (Einstein summation) withA∈ {x, y, z}for a vector, resp. 1-tensor, fieldW∈TR 3|S :=T 1R3|S. A special vector field is the normal fieldν∈TR 3|S perpendicular to the surface and normalized. It spans a onedimensional subvector field space, whose orthogonal complement consists of the tangential vector fields TS<TR 3|S. The associated projection is given by the surface identity tensor fieldI d S, i. e. it is TS=I d S TR3|S valid. This concept readily scales ton-tensor fields T nR3|S and tangentialn-tensor fields T nS<T nR3|S. The surface identity tensor field I dS ∈T 2Sis such a tangential tensor field and could be represented byI d S =I d−ν⊗ν, whereI d∈T 2R3|S is the
+10
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+usual Euclidean identity tensor field, e. g. given byδ ABe A ⊗e B w. r. t. a Cartesian frame. Furthermore, our framework also involves Q-tensor fields inQ 2R3|S :={Q∈T 2R3|S |Q=Q T and TrQ=0}and tangential Q-tensor fields in Q2S:={q∈T 2S |q=q T and Trq=0} ≤ Q 2R3|S, also known as flat-degenerated Q-tensor fields. A complete orthogonal decomposition ofQ 2R3|S is given in (13). The local inner product is denoted by angle brackets: ⟨·,· ⟩ :V × V →T 0S, whereV ≤T nR3|S. A specification of the frame is not needed as coordinate invariance and the properties of subvector spaces guarantee that the results remain consistent. Note that we also use the dot notation for the inner product of vector fields, i. e.,V·W= ⟨V,W ⟩ for all V,W∈TR 3|S. All norms are defined as those induced by the inner products: ∥·∥2 := ⟨·,· ⟩. The covariant derivative∇: T nS →T n+1Sis defined in the usual manner, e. g., by use of Christoffel symbols if a local metric is defined. The covariant divergence div : Tn+1S →T nSis minus theL 2-adjoint of∇and it holds div=−∇ ∗ =Tr◦∇. As a consequence, the Laplace-Beltrami operator is given byΔ =div◦∇: T 0S →T 0Son scalar fields. We use the componentwise derivative∇ C : TnR3|S →T nR3|S ⊗TS<T n+1R3|S as the starting point for derivatives on tensor fields, since it captures all possible first-order derivative information w. r. t. the ambient Euclidean space. In principle, it is the ordinaryR 3-derivative modulo the normal derivative, i. e.∇ C =(I d S∇R3 )|S, should one wish to consider extensions in the normal direction, although∇ C is invariant w. r. t. any sufficiently smooth normal extension. If we use an arbitrary tangential frame{∂ i X|i=1,2}we could define∇ C R:=g ik (∂k R) ⊗∂ i Xfor allR∈T nR3|S, whereg ik yields the contravariant proxy of the metric tensor, also known as inverse metric tensor, w. r. t. the chosen frame. Equivalently, it holds[∇ C R] A1...An B eB =∇R A1...An forR=R A1...An e A1 ⊗. . .⊗e An in a Cartesian frame. The shape operatorII∈T 2S, also known as the second fundamental form, follows directly from this viaII=−∇ Cν. Other curvature related quantities derived from this are the mean curvatureH=TrII=I d S :IIand the Gaussian curvatureK= 1
+2 (H 2 − ∥ II∥2), the two scalar-valued invariants of the shape operator. On scalar fields the componentwise and covariant derivative are the same, i. e.∇ C =∇: T 0S →TS. This is not generally valid, not even for tangential tensor fields. For a vector field W=w+w ⊥ν∈TR 3|S, e. g. holds∇ CW=∇w−w ⊥ II+ν⊗ (∇w⊥ +IIw ). As the divergence operator, we use the component-wise trace divergence DivC :=Tr◦∇ C, where the trace applies on the two rear column dimensions, including the derivative acting on the last index. It should be noted that the trace divergence equals the L2-adjoint−∇ ∗
+C only for
+right-tangential tensor fields, since the correct relation is DivC R=−(∇ ∗
+C R+ HRν)for allR∈T nR3|S. Fortunately, this
+is true for fluid stress fields in this paper. However, at least for pressure gradients, we need the L2-adjoint of the trace divergence. This gives rise to the adjoint gradient GradC :=−Div ∗
+C. The key representations in the covariant differential calculus relevant to this paper are
+∀σ∈T 2S,η∈TS: Div C (σ+ν⊗η ) =divσ−IIη+ (divη+II:σ ) ν,
+∀w∈TS, w ⊥ ∈T 0S: Div C (w+w ⊥ν) =divw−w ⊥H,
+∀p∈T 0S: Grad C p=Div C (pI d S)=∇p+pHν.
+The material derivative on scalar fieldsβ∈T 0Sis given by
+β¤:= d
+d
+t
+β=∂ t β+ ⟨v−v o,∇β ⟩ =∂ t β+ ⟨V−V o,∇C β⟩ ,
+whereV=v+v ⊥ν∈TR 3|S is the material velocity andV o =v o +v ⊥ν∈TR 3|S is an arbitrary observer velocity, defined as the velocity of the local moving coordinate system with respect to whichβis evaluated, see [NV22; NV23; Bac+23]. For instance,v o =vyields the Lagrangian perspective, or,v o =0yields the tangential Eulerian, resp. transversal, perspective.
+Model derivation
+We derive the equations of motion using the Lagrange–d’Alembert principle, following the same approach as in [NSV26]. For this purpose we consider the potential, resp. free, energy
+U:= U EL +U TH ,
+which describes the energetic (instantaneous) state of the system, and comprises the elastic energy in (15) and thermotropic energy in (16). In addition, we include the flux potential
+R:= R NV +R FD +R IM +R IE +R VP ,
+which governs the process of energy exchange with the environment, typically through heat dissipation, and contains the (nematic) viscous flux potential in (17), external friction-damping flux potential in (18), immobility flux potential in (19), Lagrange-multiplier inextensibility flux potential in (20), and Lagrange-multiplier volume-preserving flux potential in (21). Globally on the time intervalT ⊂Rand surfaceS ⊂R 3, the Lagrange–d’Alembert principle reads
+δA
+δX ,W
+T×S
++ δA
+δβ
+,ψ
+T×S
+=
+∫
+T
+δR
+δV ,W
+S
++ δR
+δ β¤
+,ψ
+S
++ δRIE
+δp
+,θ
+S
++ dRVP
+d
+λ
+φdt(9)
+11
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+for all virtual displacementsW∈TR 3|S,ψ, θ∈T 0S, andφ:T →R, where the variations are to be taken w. r. t.
+the correspondingL 2-inner products, whose domains of integration are specified by the subscripts, i. e., ⟨•,• ⟩T×S =
+∫
+T
+∫
+S ⟨•,• ⟩ dSdt, and ⟨•,• ⟩S =
+∫
+S ⟨•,• ⟩ dS. The action functional and Lagrangian are given by
+A=
+∫
+T
+Ldt,L=
+∫
+S
+ρ
+2 ∥V ∥2 dS −U.
+State variables are the surface and the statistical order of the lipid molecules, which are aligned apolar with the normal directionνon average. The surface is represented byX, which could be a (set of) parameterization(s). The statistical lipid order is represented by the scalar fieldβ∈T 0S, see below. Genuine process variables are the material velocityV∈TR 3|S and lipid order rate β¤∈T 0S. The material velocityV=v+v ⊥νhas a tangential componentv∈TSand a normal component v⊥ ∈T 0S, whereV=∂ t Xholds ifXparameterized not only the surfaceSgeometrically but also the material. Auxiliary process variables arep∈T 0Sandλ:T →R, which serve as Lagrange function and Lagrange parameter to enforce local inextensibility of the surface and preservation of the enclosed volume, respectively. By adapting the procedure used in [NV25b] to the present setting, we localize (9) in time and space. We neglect inertial forces, since lipid layers have a very low areal mass density and are subject to substantial viscous damping from the surrounding medium on the relevant time scales. This yields the governing equations:
+f U +f R =0,ω U +ω R =0 ,c IE =0 ,c VP =0 , (10)
+where the generalized applied forces are weakly given as follows: For brevity, we omit force contributions that vanish identically, as shown below. For the fluid equation, the Lagrangian forcef U ∈TR 3|S and flux forcef R ∈TR 3|S read
+f U =f EL +f TH : ⟨ f EL,W ⟩S =− δUEL
+δX ,W
+S
+, ⟨ f TH,W ⟩S =− δUTH
+δX ,W
+S
+,
+f R =f NV +f FD +f IE +f VP : f NV,W S =− δRNV
+δV ,W
+S
+, ⟨ f FD,W ⟩S =− δRFD
+δV ,W
+S
+,
+⟨ f IE,W ⟩S =− δRIE
+δV ,W
+S
+, f VP,W S =− δRVP
+δV ,W
+S
+,
+(11)
+for allW∈TR 3|S. For the lipid order equation, the Lagrangian forceω U and flux forceω R read
+ωU =ω EL +ω TH : ⟨ωEL, ψ⟩S =− δUEL
+δβ
+,ψ
+S
+, ⟨ωTH, ψ⟩S =− δUTH
+δβ
+,ψ
+S
+,
+ωR =ω NV +ω IM : ⟨ωNV, ψ⟩S =− δRNV
+δ β¤
+,ψ
+S
+, ⟨ωIM, ψ⟩S =− δRIM
+δ β¤
+,ψ
+S
+,
+(12)
+for allψ∈T 0S. The inextensibility constraint forcec IE ∈T 0Sand volume-preserving constraint forcec VP :t↦→Rread
+⟨cIE, θ⟩S =− δRIE
+δp
+,θ
+S
+,
+c VP =− dRVP
+d
+λ,
+for allθ∈T 0S. Note that the variation w. r. t. the surface is not uniquely determined unless the behavior ofβunder this variation is specified, i. e. unless it is specified in what senseβis independent ofX, see [NSV23]. The equations derived here, however, are invariant under this choice, since any admissible choice of the corresponding independence relation cancels out in the governing equations. For simplicity, we therefore present the applied fluid forces below under the convention that the direct variation ofβw. r. t.Xvanishes, i. e., with a slight abuse of notation, we set “ δβ
+δX =0”.
+A reasonable orthogonal decomposition for Q-tensor fieldsQ∈ Q 2R3|S [NV25b] is provided by
+Q=q+η⊗ν+ν⊗η+β ν⊗ν− 1
+2 I dS , (13)
+whereq∈ Q 2Syields the flat degenerated part,η∈TSthe surface non-conforming part, andβ∈T 0Sthe uniaxial normal part. Since we restrict our attention to lipid molecules that are, on average, oriented normal to the surface, we setq=0and η=0, and consider only uniaxial Q-tensor fields aligned with the surface normal field:
+Q=β ν⊗ν− 1
+2 I dS =S ν⊗ν− 1
+3 I d , (14)
+whereS= 3
+2 βis the scalar order field, i. e.,βranges from 0 (disordered state) to 2
+3 (ordered state) locally. Thus, modulo an
+arbitrary sufficiently smooth extension in the normal directionν, the spatial derivative ofQis given by
+∇CQ= ν⊗ν− 1
+2 I dS ⊗ ∇β− 3
+2
+β ν⊗II+ (ν⊗II) T(1 2) ,
+12
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+which serves as the basis for the following elastic energy contributions:
+L1
+2 ∥∇CQ ∥2 = 3L 1
+4 ∥∇β ∥2 +3β 2 H 2 −2K ,
+L2
+2 ∥DivC Q ∥2 = L2
+8 ∥∇β ∥2 +9β 2H 2 ,
+L3
+2 ∇CQ,∇ T
+C Q = L3
+8 ∥∇β ∥2 +9β 2 H 2 −2K ,
+where we assume the lipid molecules to be achiral and therefore omit theL 4 term. Since the lipid molecules can exhibit only splay and saddle-splay characteristics, the degenerate splay-bend state in three-dimensional liquid crystals does not exist. Consequently, we also omit theL 6 term and any other cubic terms [ST83; BM84]. All these terms can be derived as a thin film limit from the classical elastic energy contributions in the three-dimensional theory [Nit+18]. The elastic energy yields
+UEL := 1
+2
+∫
+S
+L1 ∥∇CQ ∥2 +L 2 ∥DivC Q ∥2 +L 3 ∇CQ,∇ T
+C Q dS=
+∫
+S
+l1
+2 ∥∇β ∥2 + κ(β)
+2 H 2 +κ G (β)KdS(15)
+with order distortion coefficientl 1, andβ-dependent curvature-elastic moduliκ(β)andκ G (β), given by
+l1 = 1
+4 (6L1 +L 2 +L 3) ,κ(β)= 9
+4
+β2 (2L 1 +L 2 +L 3),κ G (β)=− 9
+4
+β2 (2L 1 +L 3)
+in terms of elastic parametersL •. If we consider the fully ordered state (β= 2
+3 ), we recover the Helfrich energy (1)
+for symmetric surfaces, i. e. it isU EL|β=2/3 = UH|H0=0 valid. If we assumeL 2 =0, the curvature-elastic moduli are
+no longer mutual independent asκ(β)=−κ G (β), and we obtainU EL|L2=0 =
+∫
+S
+l1
+2 ∥∇β ∥2 + κ(β)
+2 H 2 −2K dS, where
+H 2 −2K= ∥ II∥2. The commonly used one-constant approximation in liquid crystal theory yieldsU EL|L1=L,L2=L3=0 =
+∫
+S
+3
+L
+4 ∥∇β ∥2 + 9L
+4 β2 H 2 −2K dS. Due to theβ-dependent curvature-elastic moduli, in contrast withU H, even without topological changes, the Gaussian curvature term can no longer be neglected. The dependency onβfurthermore requires
+to consider the variational derivative δUEL
+δX not only with respect to normal but also tangential variations. For a detailed discussion we refer to [NV22; NV23; NSV23; BNV26]. Following [NSV26] we obtain
+f EL =Grad C
+l1
+2 ∥∇β ∥2 + κ(β)
+2 H 2 −Div C l1∇β⊗ ∇β+κ(β)HII+ν⊗ ∇(κ(β)H ) + H ∇κ G (β) −II∇κ G (β)
+= l1
+2 GradC ∥∇β ∥2 + κ′ (β)
+2 H 2 +κ ′
+G (β)K ∇β
+− Δ(κ(β)H ) + κ(β)
+2 H H 2 −4K +div (H ∇κG (β) −II∇κ G (β) ) ν
+=−ω EL∇β− l1 ⟨II∇β,∇β ⟩ −l 1
+H
+2 ∥∇β ∥2 +Δ(κ(β)H ) + κ(β)
+2 H H 2 −4K +div (H ∇κG (β) −II∇κ G (β) ) ν,
+ωEL =l 1Δβ− κ′ (β)
+2 H 2 −κ ′
+G (β)K
+which contains normal and tangential components. The Landau–de Gennes thermotropic energy yields a lipid order state potential:
+UTH =
+∫
+S
+aTrQ 2 + 2b
+3 TrQ 3 +cTrQ 4dS=
+∫
+S
+uTH (β)dS, withu TH (β)= β2
+8 12a+4bβ+9cβ 2 . (16)
+The original purpose of this energy is to drive the nematic fields towards either the isotropic state or specific uniaxial states. For lipid systems, however, other state potentials may be considered. We therefore treatu TH (β)as a general local potential throughout the following. Variation w. r. t. the surface and scalar order result in
+f TH =Grad C uTH (β)=−ω TH∇β+u TH (β)Hν,ω TH =−u ′
+TH (β).
+The nematic viscous flux potential [NV25b] measures the temporal distortion of an anisotropic nematic metricI d−ξQby its lower-convected rate D♭
+t ( I d−ξQ ) [NV23]. Ansatz (14) reduces this to a lipid order viscous flux potential:
+RNV = μ
+4
+∫
+S
+D
+♭
+t ( I d−ξQ )
+2
+dS= μ
+4
+∫
+S
+D
+♭
+t 1+ ξ
+2
+β I dS + (1−ξ β)ν⊗ν
+2
+dS
+=μ
+4
+∫
+S
+1+ ξ
+2
+β
+2
+I dS ∇CV+ (I d S ∇CV) T 2 + 3
+2
+ξ2 β¤2 +2ξ 1+ ξ
+2
+β β¤DivC VdS, (17)
+13
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+whereμ≥0 is the reference viscosity andξ∈Rdimensionless order-viscosity coupling parameter. Variation w. r. t. the material velocity and order rate yield
+f NV = μξ
+2 GradC 1+ ξ
+2
+β β¤ +μDiv C 1+ ξ
+2
+β
+2
+I dS ∇CV+ (I d S ∇CV) T
+!
+=μdiv 1+ ξ
+2
+β
+2
+∇v+ ∇ T v−2v ⊥ II
+!
++ μξ
+2 ∇ 1+ ξ
+2
+β β¤
++ μ 1+ ξ
+2
+β
+2
+II,∇v+ ∇ T v−2v ⊥ II + μξ
+2 1+ ξ
+2
+β β¤H
+!
+ν,
+ωNV =− 3μξ 2
+4
+β¤− μξ
+2 1+ ξ
+2
+β DivC V=− 3μξ 2
+4
+β¤− μξ
+2 1+ ξ
+2
+β (divv−v ⊥H ) ,
+where the original anisotropic nematic viscous force degenerates to an isotropicβ-depending viscous force modulo pressure terms. Other equivalent representations of this force can be found in [BNV26]. Another mechanism contributing to energy dissipation in the overall system is the motion of the surface itself, which we control through the external friction-damping flux potential:
+RFD =
+∫
+S
+γ∥
+2 ∥v∥2 + γ⊥
+2
+v2
+⊥dS= γ
+2
+∫
+S
+∥V ∥2 dS, (18)
+where, for the sake of simplicity, we set the surface-friction equal the normal-damping, i. e.,γ:=γ ∥ =γ ⊥. By variation, we obtain the fluid force
+f FD =−γV,
+without any additional general forces in the order-parameter equation, i. e.ω FD =0. In general, the associated fluid force would result inf FD =−(γ ∥ v+γ ⊥v⊥ν). Analogously, but with respect to a Q-tensor rate rather than the surface rate, we consider the Jaumann immobility flux potential:
+RIM = M
+2
+∫
+S
+DJ
+tQ
+2
+dS= M
+2
+∫
+S
+β¤ ν⊗ν− 1
+2 IdS
+2
+dS= 3M
+4
+∫
+S
+β¤ 2 dS, (19)
+where DJ
+t :Q 2R3|S → Q2R3|S is the Jaumann, resp. corotational, rate on Q-tensor fields, see [NV23]. Here, we consider only Jaumann immobility, since the lipid molecules, in a fixed layer medium, are approximately invariant under rigid-body rotations of the surface. For material immobility, see [BNV26]. Variation w. r. t. the order rate yields
+ωIM =− 3M
+2
+β¤.
+No additional fluid forces are obtained from this flux potential, i. e.f IM =0. To enforce local inextensibility of the surface, we use the inextensibility flux potential as the associated Lagrange-multiplier term:
+RIE =−
+∫
+S
+pDivC VdS(20)
+with Lagrange parameterp∈T 0S. Variation w. r. t.Vandp, and noting thatpenters the model only through this term, yields
+f IE =−Grad C p, 0=Div C V=divv−v ⊥H,
+without any additional general forces in the order-parameter equation, i. e.ω IE =0. To ensure conservation of the enclosed volume, we introduce the volume-preserving flux potential as the associated Lagrange-multiplier term:
+RVP =λ
+∫
+S
+V·νdS(21)
+with Lagrange parameterλ:t↦→R. Variation w. r. t.Vandλ, and noting thatλenters the model only through this term, yields
+f VP =−λν, 0=
+∫
+S
+V·νdS,
+without any additional general forces in the order-parameter equation, i. e.ω VP =0. As a final step in this section, we consider the energy rate resulting from the equations in (10). Since, as argued above, inertial forces have been neglected, we disregard the kinetic energy rate and consider exclusively the potential/free energy rate d
+d
+t U. Following [NSV23] and substituting (10), we obtain
+d d
+t
+U = ∂U
+∂X ,V
+S
++ ∂U
+∂β
+, β¤
+S
+= δU
+δX ,V
+S
++ δU
+δβ
+, β¤
+S
+=−
+∫
+S
+f U,V +ω U β¤dS=
+∫
+S
+f R,V +ω R β¤dS, (22)
+14
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt
+where we have adopted the same independence assumption betweenβandXas above, under which the partial and total variations w. r. t.Xcoincide. We emphasize, however, that this assumption is without loss of generality. The identity (22) is obtained for any admissible choice of the independence relation betweenβandX. See [NV25b], where a similar result is established for the Surface Beris-Edwards-Helfrich model without imposing a specific independence assumption. Taking into account the composition of the flux forces in (11) and (12) and substituting the inextensible and volume-preserving constraints, which are also part of (10), we finally obtain
+d d
+t
+U=
+∫
+S
+f NV +f FD +f IE +f VP,V + (ωNV +ω IM) β¤dS=−2 (RNV +R FD +R IM) ≤0 . (23)
+Model
+Including all previously derived generalized applied forces, the governing equations in (10) lead to (7) and (8). Substituting all relevant contributions into the energy rate (23), we obtain
+d d
+t
+U =−
+∫
+S
+γ ∥V∥2 + 3
+2
+M+ μξ2
+2
+β¤ 2 + μ
+2 1+ ξ
+2
+β
+2
+I dS ∇CV+ (I d S ∇CV) T 2 dS ≤0 ,
+i. e. the model is guaranteed to be dissipative.
+Numerics
+(7) and (8) are discretized using an Arbitrary-Lagrangian-Eulerian (ALE) Surface Finite Element Method (SFEM) combining the approaches considered in [Bac+23; SV25; NSV26]. For completeness, we summarize the approach here. Note, that for simplicity, we restrict ourselves to the one-constant approximationL 1 =L, L 2 =L 3 =0.
+Spatial discretization of an evolving surface
+The discrete structure mirrors the setup described in the previous sections. We start with a fixed reference gridM h with sphere topology, on which we define a discrete parametrizationX h (t) ∈V k (Mh). HereV k (Nh)is the vectorialkth order Lagrange Finite Element space on the triangulationTNh of the gridN h, that isVk (Nh):={ψ∈C 0 (Nh) |ψ| T ∈ Pk (T) ∀T∈ T Nh }and V
+k :=V 3
+k . The discrete, now evolving in time, surfaceS h (t)is given by the image ofX h (t), inheriting the grid topology fromM h, i.e. its triangulation is given byT Sh ={X h (T)|T∈ T Mh }. Note, that the elements of this triangulation arekth order curved triangles. All problems we solve for a given timetare solved onS h, using Finite Element spacesV k (Sh)and V
+k (Sh). To solve the Stokes part of the system, we use the Taylor-Hood element, such thatV h ∈V k (Sh)andp h ∈V k−1 (Sh), and similarlyβ h ∈V k (Sh). Note, that the former mandatesk≥2. Throughout this paper, we setk=3.
+Curvature treatment
+In principle, one can compute approximations of the curvature quantitiesII,H, andKdirectly from the curved gridS h. Due to the important role ofHin the problem (7), we use the well known ‘BGN’ method [BGN08] to provide an semi-implicit representation ofH. To this end, we extend the system (7) by the contracted Gauss-Weingarten equation
+DivC (∇C X)=Hν,
+where the main idea is to replaceXwith the new surface in the time discretization, see below. Note that in the continuous setting, this leaves the tangential part of∂ t Xfree, but in the time discrete setting introduces a beneficial tangential part. The system is then closed by requiring the change in the parametrization∂ t Xto equal the material velocityVon normal components, that is∂ t X·ν=V·ν, which formalizes the ALE approach. The additional variables are taken in isoparametric Finite Element spaces, that isH h ∈V k (Sh)and the surface update (see below)Y h ∈V k (Sh).
+Time discretization
+We use a semi-implicit approach in time, since a fully implicit scheme would require to solve on an unknown surface. To avoid this nonlinearity, we consider a given surfaceS h (t)and consider all differential operators, Finite Element spaces, inner products, and geometric quantities w. r. t.S h (t). Moreover, we decouple the evolution equation forβfrom the system. Treating all linear terms implicitly, that is we solve for the pullback of those quantities from the unknown next surface onto S
+h (t), and using a simple semi-implicit treatment for the terms nonlinear inβ, we obtain the following discrete scheme: At timet n−1 , given a surfaceS h (tn−1 )described byX n−1 , a timestepτ, and(V n−1
+h
+, βn−1 h
+,Y n−1 ) ∈ [V3 ×V3 ×V 3] (Sn−1
+h ), first findβ n
+h ∈V k (Sn−1
+h )such that
+3 2
+M+ μξ2
+2
+βn
+h + ∇β n
+h · (V− 1
+τ
+Y, ψ h
+h
++3
+2
+L ∇β n
+h ,∇ψ h h
+−9
+2
+L βn
+h ∥II∥, ψ h h + 3
+2 (2a+ (b+3cβ n−1
+h )β n−1
+h )β n
+h , ψh h
+= βn−1
+h , ψh h
+(24a)
+15
+
+
+References Ingo Nitschke, Maik Porrmann, and Axel Voigt
+for allψ h ∈V k (Sh (tn−1 ), then find(V n
+h
+, pn h
+,H n
+h
+,Y n, λ) ∈ [V3 ×V2 ×V3 ×V 3 ×R], such that
+μ σ ̃ (V n
+h),∇ CWh h +γ Vn
+h ,W h h + pn
+h ,Div C W h h
++λ νn−1
+h ,W h h
+−9
+2
+L βn
+h
+2 Hn
+h II+ν⊗ ∇H n
+h ,∇ CW h
+h
+=3
+2
+L ∇β n
+h ⊗ ∇β n
+h +2β n
+hν⊗II∇β n
+h ,∇ CWh h (24b)
+V
+n
+h ·ν n−1
+h ,μ h
+=0 (24c)
+DivC Vn
+h , qh h =0 (24d)
+Y
+n
+h ·ν n−1
+h ,G h h
+−τ Vn
+h ·ν n−1
+h ,G h h
+=0 (24e)
+H
+n
+h νn−1
+h ,Z h h
++ (∇CYn ,∇ CZh)h =− ∇C Xn−1 ,∇ CZh
+h
+(24f)
+for all(W h, qh,G h,Z h, μ) ∈ [V3 ×V2 ×V3 ×V 3 ×R] (S n−1
+h ). The new parametrization is then given by
+X
+n
+h =X n−1
+h +Y n
+h,(24g)
+which has been exploited in (24f) using the ‘BGN‘ method [BGN08]. Above, (·,· )h denotes the L2 inner product on the discrete surfaceS h.
+Author Contributions
+A.V. designed the research. I.N. derived the model. M.P. developed and implemented the algorithms and carried out all simulations and analyzed the data. I.N. M.P. and A.V. wrote the article.
+Acknowledgments
+This work was supported by the German Research Foundation (DFG) through the research unit FOR3013, “Vector- and Tensor-Valued Surface PDEs,” within project TP01, “Numerical methods for surface fluids” (project number VO 899/29-2). We acknowledge computing resources provided by JSC within project MORPH and by ZIH within project WIR.
+References
+[AD09]Marino Arroyo and Antonio DeSimone. “Relaxation dynamics of fluid membranes”. In:Physical Review E 79.3 (2009), p. 031915.
+[AI93]A.L. Alexe-Ionescu. “Flexoelectric polarization and second order elasticity for nematic liquid crystals”. In: Physics Letters A180.6 (1993), pp. 456–460.
+[Ala+14]Sebastian Aland et al. “Diffuse interface models of locally inextensible vesicles in a viscous fluid”. In:Journal of Computational Physics277 (2014), pp. 32–47.
+[Alk+16]M. Alk a ̈mper et al. “The DUNE-ALUGrid module.” In:Archive of Numerical Software4 (2016), pp. 1–28.
+[Amd]AMDiS: Adaptive Multi-Dimensional Simulations.https://gitlab.com/amdis/amdis. v2.10.
+[Aya15]Utkarsh Ayachit.The ParaView Guide: A parallel visualization application. Clifton Park, NY, USA: Kitware, Inc., 2015.
+[Bac+23]Elena Bachini et al. “Derivation and simulation of a two-phase fluid deformable surface model”. In:Journal of Fluid Mechanics977 (2023), A41.
+[Bar+86]G. Barbero et al. “Order electricity and surface orientation in nematic liquid crystals”. In:Physical Review Letters56.19 (1986), pp. 2056–2059.
+[BGN08]John W Barrett, Harald Garcke, and Robert N ̈urnberg. “Parametric approximation of Willmore flow and related geometric evolution equations”. In:SIAM Journal on Scientific Computing31.1 (2008), pp. 225–253.
+[BGN17]John W Barrett, Harald Garcke, and Robert N ̈urnberg. “Finite element approximation for the dynamics of
+fluidic two-phase biomembranes”. In:ESAIM: Mathematical Modelling and Numerical Analysis51.6 (2017), pp. 2319–2366.
+[Bla+25]M. Blatt et al. “The Distributed and Unified Numerics Environment (DUNE), Version 2.10”. In:arXiv preprint arXiv:2506.23558(2025).
+[BM84]Dwight W. Berreman and Saul Meiboom. “Tensor representation of Oseen-Frank strain energy in uniaxial cholesterics”. In:Physical Review A30.4 (1984), pp. 1955–1959.
+16
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt References
+[BNV26]Rainer Backofen, Ingo Nitschke, and Axel Voigt. “Scalar Truesdell time derivative and(L 2, H−1)–surface gradient flows”. In:arXiv preprint arXiv:2604.08186(2026).
+[BSL14]Patricia Bassereau, Benoit Sorre, and Aurore L e`vy. “Bending lipid membranes: Experiments after W. Helfrich’s model”. In:Advances in Colloid and Interface Science208 (2014), pp. 47–57.
+[Cha+20]Saptarshi Chakraborty et al. “How cholesterol stiffens unsaturated lipid membranes”. In:Proceedings of the National Academy of Sciences117.36 (2020), pp. 21896–21905.
+[Des15]Markus Deserno. “Fluid lipid membranes: From differential geometry to curvature stresses”. In:Chemistry and Physics of Lipids185 (2015), pp. 11–45.
+[DH17]M Doktorova and D Harries. “Determination of bending rigidity and tilt modulus of lipid membranes from real-space fluctuation analysis of molecular dynamics simulations”. In:Physical Chemistry Chemical Physics 19.25 (2017), pp. 16806–16818.
+[Dim14]Rumiana Dimova. “Recent developments in the field of bending rigidity measurements on membranes”. In: Advances in Colloid and Interface Science208 (2014), pp. 225–234.
+[DLW04]Qiang Du, Chun Liu, and Xiaoqiang Wang. “A phase field approach in the numerical study of the elastic bending energy for vesicle membranes”. In:Journal of Computational Physics198.2 (2004), pp. 450–468.
+[Eng+25]C. Engwer et al. “Concepts for Composing Finite Element Function Space Bases”. In:arXiv preprint arXiv:2508.10125(2025).
+[ES10]Charles M Elliott and Bj o ̈rn Stinner. “Modeling and computation of two phase geometric biomembranes using surface finite elements”. In:Journal of Computational Physics229.18 (2010), pp. 6585–6612.
+[FDV22]Hammad A Faizi, Rumiana Dimova, and Petia M Vlahovska. “A vesicle microrheometer for high-throughput viscosity measurements of lipid and polymer membranes”. In:Biophysical Journal121.6 (2022), pp. 910–918.
+[GJ+10]G. Guennebaud, B. Jacob, et al.Eigen v3. http://eigen.tuxfamily.org. 2010.
+[GN26]Harald Garcke and Robert Nu ̈rnberg. “A Parametric Finite Element Method for the Incompressible Navier–Stokes Equations on an Evolving Surface”. In:Communications in Computational Physics40.4 (2026), pp. 992–1018.
+[Gra+10]Ruben Serral Gracia et al. “Effect of cholesterol on the rigidity of saturated and unsaturated membranes: Fluctuation and electrodeformation analysis of giant vesicles”. In:Soft Matter6.7 (2010), pp. 1472–1482.
+[GV84]E. Govers and G. Vertogen. “Elastic continuum theory of biaxial nematics”. In:Physical Review A30.4 (1984), pp. 1998–2000.
+[Hel73]W Helfrich. “Elastic properties of lipid bilayers: Theory and possible experiments”. In:Zeitschrift f u ̈r Naturforschung C28.11–12 (1973), pp. 693–703.
+[HS+13]Aurelia R Honerkamp-Smith et al. “Membrane viscosity determined from shear-driven flow in giant vesicles”. In:Physical Review Letters111.3 (2013), p. 038103.
+[Int25]Intel Corporation.Intel oneAPI.https://www.intel.com/content/www/us/en/developer/tools/ oneapi/overview.html. 2025.
+[IPV26]Enno Igel, Maik Porrmann, and Axel Voigt. “A stream-function formulation for the Surface Stokes-Helfrich model - Surface Finite Element discretization and validation”. In:arXiv preprint arXiv:2909.02347(2026).
+[JGZC93]Hu Jian-Guo and Ou-Yang Zhong-Can. “Shape equations of the axisymmetric vesicles”. In:Phys. Rev. E47 (1 1993), pp. 461–467.
+[JL96]F. J ̈ulicher and R. Lipowsky. “Shape transformations of vesicles with intramembrane domains”. In:Physical Review E53 (1996), pp. 2670–2693.
+[JLS00]Y. Jiang, T. Lookman, and A. Saxena. “Phase separation and shape deformation of two-phase membranes”. In:Physical Review E61 (2000), R57.
+[JS94]Frank Ju ̈licher and Udo Seifert. “Shape equations for axisymmetric vesicles: A clarification”. In:Phys. Rev. E 49 (5 1994), pp. 4728–4731.
+[Ja ̈81]F. J a ̈hnig. “Critical effects from lipid-protein interaction in membranes. I. Theoretical description”. In:Biophysical Journal36 (1981), pp. 329–345.
+[KGL01]P. B. S. Kumar, G. Gompper, and R. Lipowsky. “Budding dynamics of multicomponent membranes”. In:Phys. Rev. Lett.86 (2001), p. 3911.
+[KM23]Robert Kusner and Peter McGrath. “On the Canham problem: Bending energy minimizers for any genus and isoperimetric ratio”. In:Archive for Rational Mechanics and Analysis247.1 (2023), p. 10.
+[KV23]Veit Krause and Axel Voigt. “A numerical approach for fluid deformable surfaces with conserved enclosed volume”. In:Journal of Computational Physics486 (2023), p. 112097.
+17
+
+
+References Ingo Nitschke, Maik Porrmann, and Axel Voigt
+[KV24]Veit Krause and Axel Voigt. “Wrinkling of fluid deformable surfaces”. In:Journal of the Royal Society Interface21.216 (2024), p. 20240056.
+[LRV09]John S Lowengrub, Andreas R a ̈tz, and Axel Voigt. “Phase-field modeling of the dynamics of multicomponent vesicles: Spinodal decomposition, coarsening, budding, and fission”. In:Physical Review E79.3 (2009), p. 031926.
+[Mec00]Klaus R. Mecke. “Additivity, Convexity, and Beyond: Applications of Minkowski Functionals in Statistical Physics”. In:Statistical Physics and Spatial Statistics. Ed. by Klaus R. Mecke and Dietrich Stoyan. Berlin, Heidelberg: Springer Berlin Heidelberg, 2000, pp. 111–184.
+[MGD25]Estelle Morvan, Axelle Gr e ́lard, and Erick J. Dufourc. “Order parameters in membranes: Following Joachim Seelig’s path”. In:Biochimica et Biophysica Acta (BBA) - Biomembranes1867.8 (2025), p. 184449.
+[MS20]Andrea Mondino and Christian Scharrer. “Existence and regularity of spheres minimising the Canham– Helfrich energy”. In:Archive for Rational Mechanics and Analysis236.3 (2020), pp. 1455–1485.
+[Nit+18]Ingo Nitschke et al. “Nematic liquid crystals on curved surfaces: A thin film limit”. In:Proc. Roy. Soc. A 474.2214 (2018), p. 20170686.
+[NSV23]Ingo Nitschke, Souhayl Sadik, and Axel Voigt. “Tangential tensor fields on deformable surfaces—how to derive consistentL 2-gradient flows”. In:IMA Journal of Applied Mathematics88.6 (2023), pp. 917–958.
+[NSV26]Ingo Nitschke, Jan Magnus Sischka, and Axel Voigt. “Hydrodynamic liquid crystal models for lipid bilayers”. In:Journal of Fluid Mechanics1034 (2026), A5.
+[NV22]Ingo Nitschke and Axel Voigt. “Observer-invariant time derivatives on moving surfaces”. In:Journal of Geometry and Physics173 (2022), p. 104428.
+[NV23]Ingo Nitschke and Axel Voigt. “Tensorial time derivatives on moving surfaces: General concepts and a specific application for surface Landau-de Gennes models”. In:J. Geometry Physics194 (2023), p. 105002.
+[NV25a]Ingo Nitschke and Axel Voigt. “Active nematodynamics on deformable surfaces”. In:Proc. Roy. Soc. A481 (2025), p. 20240380.
+[NV25b]Ingo Nitschke and Axel Voigt. “Beris-Edwards models on evolving surfaces: A Lagrange-D’Alembert approach”. In:Advances in Differential Equations30.5/6 (2025), pp. 335–420.
+[Ols23]Maxim A Olshanskii. “On equilibrium states of fluid membranes”. In:Physics of Fluids35.6 (2023), p. 062111.
+[PBV26]Maik Porrmann, S o ̈ren Bartels, and Axel Voigt. “Self-Avoiding Fluid Deformable Surfaces”. In:Interfaces and Free Boundaries, Mathematical Analysis, Computation and Applications(2026). (Visited on 10/29/2026).
+[PS22]S. Praetorius and F. Stenger. “Dune-CurvedGrid - A Dune module for surface parametrization”. In:Archive of Numerical Software6 (2022).
+[PTNN09]Jianjun Pan, Stephanie Tristram-Nagle, and John F. Nagle. “Effect of cholesterol on structural and mechanical properties of membranes depends on lipid chain saturation”. In:Phys. Rev. E80 (2 2009), p. 021931.
+[RNV20]Sebastian Reuther, Ingo Nitschke, and Axel Voigt. “A numerical approach for fluid deformable surfaces”. In: Journal of Fluid Mechanics900 (2020), R8.
+[RSS26]Fabian Rupp, Christian Scharrer, and Manuel Schlierf. “Gradient flow dynamics for cell membranes in the Canham–Helfrich model”. In:Archive for Rational Mechanics and Analysis250.5 (2026), p. 81.
+[Sah25]Amaresh Sahu. “Arbitrary Lagrangian–Eulerian finite element method for lipid membranes”. In:Journal of Fluid Mechanics1020 (2025), A46.
+[San20]O. Sander.DUNE — The Distributed and Unified Numerics Environment. Vol. 140. Lecture Notes in Computational Science and Engineering. Cham: Springer International Publishing, 2020.
+[Sau25]Roger A Sauer. “A curvilinear surface ALE formulation for self-evolving Navier–Stokes manifolds–general theory and analytical solutions”. In:Journal of Fluid Mechanics1016 (2025), A34.
+[SBL91]U. Seifert, K. Berndl, and R. Lipowsky. “Shape transformations of vesicles: Phase diagram for spontaneouscurvature and bilayer-coupling models”. In:Physical Review A44 (1991), pp. 1182–1202.
+[See77]Joachim Seelig. “Deuterium magnetic resonance: theory and application to lipid membranes”. In:Quarterly Reviews of Biophysics10.3 (1977), pp. 353–418.
+[SL93]U. Seifert and S. A. Langer. “Viscous modes of fluid bilayer membranes”. In:Europhysics Letters23.1 (1993), p. 71.
+[SNV25]Jan Magnus Sischka, Ingo Nitschke, and Axel Voigt. “The influence of higher order geometric terms on the asymmetry and dynamics of membranes”. In:Faraday Discussions259 (2025), pp. 454–474.
+[SS11]Kai Simons and Julio L Sampaio. “Membrane organization and lipid rafts”. In:Cold Spring Harbor perspectives in biology3.10 (2011), a004697.
+18
+
+
+Ingo Nitschke, Maik Porrmann, and Axel Voigt References
+[ST83]K. Schiele and S. Trimper. “On the elastic constants of a nematic liquid crystal”. In:physica status solidi (b) 118.1 (1983), pp. 267–274.
+[SV25]Jan Magnus Sischka and Axel Voigt. “Two-phase fluid deformable surfaces with constant enclosed volume and phase-dependent bending and Gaussian rigidity”. In:Computer Methods in Applied Mechanics and Engineering445 (2025), p. 118166.
+[SV26]Jan Magnus Sischka and Axel Voigt. “Fluid deformable surfaces with variable thickness - a Surface ShallowWater-Helfrich model”. In:arXiv preprint arXiv:2610.11903(2026).
+[TSMA19]Alejandro Torres-S a ́nchez, Daniel Milla ́n, and Marino Arroyo. “Modelling fluid deformable surfaces with an emphasis on biological interfaces”. In:Journal of Fluid Mechanics872 (2019), pp. 218–271.
+[VV07]S. Vey and A. Voigt. “AMDiS: adaptive multidimensional simulations”. In:Comput. Vis. Sci.10 (2007), pp. 57–67.
+[Wit+15]T. Witkowski et al. “Software concepts and numerical algorithms for a scalable adaptive parallel finite element method”. In:Adv. Comput. Math.41 (2015), pp. 1145–1177.
+19

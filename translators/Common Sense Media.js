@@ -1,15 +1,15 @@
 {
 	"translatorID": "50eae488-fb64-4739-a2d8-2294a3548213",
+	"translatorType": 4,
 	"label": "Common Sense Media",
 	"creator": "Vera de Kok",
 	"target": "^https?://(www\\.)?commonsensemedia\\.org/",
 	"minVersion": "5.0",
-	"maxVersion": "",
+	"maxVersion": null,
 	"priority": 100,
 	"inRepository": true,
-	"translatorType": 4,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2026-10-19 00:00:00"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*

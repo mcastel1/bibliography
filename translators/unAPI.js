@@ -1,15 +1,15 @@
 {
 	"translatorID": "e7e01cac-1e37-4da6-b078-a0e8343b0e98",
+	"translatorType": 4,
 	"label": "unAPI",
 	"creator": "Simon Kornblith",
-	"target": "",
+	"target": null,
 	"minVersion": "2.1",
-	"maxVersion": "",
+	"maxVersion": null,
 	"priority": 300,
 	"inRepository": true,
-	"translatorType": 4,
 	"browserSupport": "gcsbv",
-	"lastUpdated": "2026-08-28 06:38:13"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*

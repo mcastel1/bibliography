@@ -1,15 +1,15 @@
 {
 	"translatorID": "54c3bec7-c1bc-4ffa-b103-53759845b6c4",
+	"translatorType": 4,
 	"label": "Heise",
 	"creator": "optiprime, ApoB-100",
-	"target": "^https?://www\\.heise\\.de/(suche|select)/",
+	"target": "^https?://www\\.heise\\.de/(suche|select|forum)/",
 	"minVersion": "3.0",
-	"maxVersion": "",
+	"maxVersion": null,
 	"priority": 100,
 	"inRepository": true,
-	"translatorType": 4,
 	"browserSupport": "gcsv",
-	"lastUpdated": "2021-05-27 00:40:31"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*
@@ -47,6 +47,12 @@ const magazines = {
 };
 	
 function detectWeb(doc, url) {
+	if (url.includes('/forum/')) {
+		if (doc.querySelector('#thread .first_posting .thread_title')) {
+			return 'forumPost';
+		}
+		return false;
+	}
 	if (url.includes('/select')) {
 		return 'magazineArticle';
 	}
@@ -58,41 +64,80 @@ function detectWeb(doc, url) {
 	return false;
 }
 
-function doWeb(doc, url) {
-	if (detectWeb(doc, url) == 'multiple') {
-		Zotero.selectItems(getSearchResults(doc, false), function (selected) {
-			if (selected) {
-				ZU.processDocuments(Object.keys(selected), scrape);
+async function doWeb(doc, url) {
+	let type = detectWeb(doc, url);
+	if (type == 'multiple') {
+		let items = await Zotero.selectItems(getSearchResults(doc, false));
+		if (!items) return;
+		for (let url of Object.keys(items)) {
+			let itemDoc = await requestDocument(url);
+			if (url.includes('/select/')) {
+				scrape(itemDoc);
 			}
-		});
+			else {
+				await scrapeEM(itemDoc, url);
+			}
+		}
+	}
+	else if (type == 'forumPost') {
+		scrapeForumPost(doc);
 	}
 	else {
 		scrape(doc);
 	}
 }
 
+async function scrapeEM(doc, url) {
+	let translator = Zotero.loadTranslator('web');
+	// Embedded Metadata
+	translator.setTranslator('951c027d-74ac-47d4-a107-9c3069ab7b48');
+	translator.setDocument(doc);
+	translator.setHandler('itemDone', (_obj, item) => {
+		item.url = url;
+		item.complete();
+	});
+	let em = await translator.getTranslatorObject();
+	em.itemType = 'newspaperArticle';
+	await em.doWeb(doc, url);
+}
+
+function scrapeForumPost(doc) {
+	let posting = doc.querySelector('#thread .first_posting');
+	let item = new Zotero.Item('forumPost');
+	item.title = ZU.trimInternal(text(posting, '.thread_title'));
+	// Don't let replies get "Re" as their short title
+	if (/^Re:/i.test(item.title)) {
+		item.shortTitle = '';
+	}
+	let author = ZU.trimInternal(text(posting, '.author .pseudonym'));
+	if (author) {
+		item.creators.push({ lastName: author, creatorType: 'author', fieldMode: 1 });
+	}
+	// UTC timestamp
+	item.date = ZU.strToISO(attr(posting, 'time.posting_timestamp', 'data-mysql-beautify-date'));
+	item.forumTitle = ZU.trimInternal(text(doc, '.forum_headline'));
+	item.postType = 'Forenbeitrag';
+	item.language = 'de';
+	item.url = attr(posting, '.thread_title a', 'href') || doc.location.href;
+	item.attachments.push({
+		title: 'Snapshot',
+		document: doc
+	});
+	item.complete();
+}
+
 function getSearchResults(doc, checkOnly) {
 	let items = {};
-
-	let articles = ZU.xpath(doc, '//article[contains(@class, "search-result__teaser")]');
-	for (let i = 0; i < articles.length; ++i) {
-		let link = ZU.xpath(articles[i], './/a[contains(@class, "a-article-teaser__link")]')[0];
-		let title = ZU.xpath(articles[i], './/h1[contains(@class, "a-article-teaser__title")]')[0];
-		if (!link || !title) {
-			continue;
-		}
-		let href = link.href;
-		let text = ZU.trimInternal(title.textContent);
-		if (!href || !text) {
-			continue;
-		}
-		if (checkOnly) {
-			return true;
-		}
-		items[href] = text;
+	let found = false;
+	for (let row of doc.querySelectorAll('article[data-content-id] > a[href]')) {
+		let href = row.href;
+		let title = ZU.trimInternal(text(row, '[data-upscore-title]'));
+		if (!href || !title) continue;
+		if (checkOnly) return true;
+		found = true;
+		items[href] = title;
 	}
-	
-	return (Object.keys(items).length != 0) ? items : false;
+	return found ? items : false;
 }
 
 function scrape(doc) {
@@ -132,7 +177,7 @@ function scrape(doc) {
 		item.abstractNote = data.description;
 		if (data.pageStart) {
 			item.pages = data.pageStart;
-			if (data.pageEnd) {
+			if (data.pageEnd && data.pageEnd != data.pageStart) {
 				item.pages += '-' + data.pageEnd;
 			}
 		}
@@ -191,6 +236,37 @@ var testCases = [
 						"tag": "Impressum"
 					}
 				],
+				"notes": [],
+				"seeAlso": []
+			}
+		]
+	},
+	{
+		"type": "web",
+		"url": "https://www.heise.de/forum/heise-online/Kommentare/Sogar-Chatverlaeufe-KI-Anbieter-geben-Daten-ihrer-Nutzer-weiter/Re-Perversion-der-Werbebranche/posting-46668804/show/",
+		"items": [
+			{
+				"itemType": "forumPost",
+				"title": "Re: Perversion der Werbebranche",
+				"creators": [
+					{
+						"lastName": "Axel M",
+						"creatorType": "author",
+						"fieldMode": 1
+					}
+				],
+				"date": "2026-10-07",
+				"forumTitle": "Sogar Chatverläufe: KI-Anbieter geben Daten ihrer Nutzer weiter",
+				"language": "de",
+				"postType": "Forenbeitrag",
+				"url": "https://www.heise.de/forum/heise-online/Kommentare/Sogar-Chatverlaeufe-KI-Anbieter-geben-Daten-ihrer-Nutzer-weiter/Re-Perversion-der-Werbebranche/posting-46668804/show/",
+				"attachments": [
+					{
+						"title": "Snapshot",
+						"mimeType": "text/html"
+					}
+				],
+				"tags": [],
 				"notes": [],
 				"seeAlso": []
 			}

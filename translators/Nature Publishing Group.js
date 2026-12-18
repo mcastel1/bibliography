@@ -9,7 +9,7 @@
 	"priority": 100,
 	"inRepository": true,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2025-06-12 16:30:00"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /**
@@ -684,9 +684,16 @@ function scrape(doc, url) {
 		if (item.issue && item.number && item.issue == item.number) {
 			delete item.number;
 		}
+		// citation_pdf_url can redirect back to the article page when the
+		// real PDF is elsewhere (e.g. <id>_reference.pdf), so prefer the
+		// page's Download PDF link
+		let downloadPDFLink = doc.querySelector('a[data-track-action="download pdf"]');
 		var hasPDF = false;
 		for (let attach of item.attachments) {
 			if (attach.mimeType && attach.mimeType == "application/pdf") {
+				if (downloadPDFLink) {
+					attach.url = downloadPDFLink.href;
+				}
 				hasPDF = true;
 			}
 		}

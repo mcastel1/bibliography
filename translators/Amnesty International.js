@@ -1,15 +1,15 @@
 {
 	"translatorID": "9a539dde-611a-4f4c-b09d-f29ae763a7c5",
+	"translatorType": 4,
 	"label": "Amnesty International",
 	"creator": "Vera de Kok",
 	"target": "^https?://(www\\.)?amnesty\\.org/",
 	"minVersion": "5.0",
-	"maxVersion": "",
+	"maxVersion": null,
 	"priority": 100,
 	"inRepository": true,
-	"translatorType": 4,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2026-10-18 20:32:01"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*

@@ -1,15 +1,15 @@
 {
 	"translatorID": "d45c50cb-6dee-4cfb-974d-797991f8385b",
+	"translatorType": 4,
 	"label": "Digital Spy",
 	"creator": "czar, Vera de Kok",
 	"target": "^https?://(www\\.)?digitalspy\\.com/",
 	"minVersion": "3.0",
-	"maxVersion": "",
+	"maxVersion": null,
 	"priority": 100,
 	"inRepository": true,
-	"translatorType": 4,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2026-11-13 16:30:00"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*

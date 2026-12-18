@@ -1,11 +1,13 @@
 {
 	"translatorID": "b6e39b57-8942-4d11-8259-342c46ce395f",
+	"translatorType": 2,
 	"label": "BibLaTeX",
 	"creator": "Simon Kornblith, Richard Karnesky and Anders Johansson",
 	"target": "bib",
 	"minVersion": "2.1.9",
-	"maxVersion": "",
+	"maxVersion": null,
 	"priority": 100,
+	"inRepository": true,
 	"configOptions": {
 		"getCollections": true
 	},
@@ -15,9 +17,7 @@
 		"exportFileData": false,
 		"useJournalAbbreviation": false
 	},
-	"inRepository": true,
-	"translatorType": 2,
-	"lastUpdated": "2026-04-01 18:00:00"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*
@@ -537,6 +537,9 @@ function doExport() {
 				writeField(field, item[fieldMap[field]]);
 			}
 		}
+
+		if (item.PMID) writeField("pmid", "{" + item.PMID + "}", true);
+		if (item.PMCID) writeField("pmcid", "{" + item.PMCID + "}", true);
 
 		// Fields needing special treatment and not easily translatable via fieldMap
 		// e.g. where fieldname translation is dependent upon type, or special transformations

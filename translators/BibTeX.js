@@ -18,7 +18,7 @@
 		"exportFileData": false,
 		"useJournalAbbreviation": false
 	},
-	"lastUpdated": "2026-08-03 16:05:00"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*
@@ -678,6 +678,11 @@ function unescapeBibTeX(value) {
 			value = value.replace(mapped, unicode);
 		}
 		mapped = mapped.replace(/[{}]/g, "");
+		// Letter-only keys (e.g. "TEL" from "{TEL}") must match whole words
+		if (/^[A-Za-z]+$/.test(mapped)) {
+			value = value.replace(new RegExp("\\b" + mapped + "\\b", "g"), unicode);
+			continue;
+		}
 		while (value.includes(mapped)) {
 			//Z.debug(value)
 			Zotero.debug("Replace(2) " + mapped + " in " + value + " with " + unicode);
@@ -1396,6 +1401,10 @@ function doExport() {
 				writeField(field, item[fieldMap[field]]);
 			}
 		}
+		
+		// Export-only, so import keeps putting these in Extra for older clients
+		if (item.PMID) writeField("pmid", "{" + item.PMID + "}", true);
+		if (item.PMCID) writeField("pmcid", "{" + item.PMCID + "}", true);
 
 		if (item.reportNumber || item.issue || item.seriesNumber || item.patentNumber) {
 			writeField("number", item.reportNumber || item.issue || item.seriesNumber|| item.patentNumber);
@@ -4235,6 +4244,22 @@ var testCases = [
 				"date": "1998",
 				"itemID": "derbis1998poczucie",
 				"publisher": "Stowarzyszenie Psychologia i Architektura",
+				"attachments": [],
+				"tags": [],
+				"notes": [],
+				"seeAlso": []
+			}
+		]
+	},
+	{
+		"type": "import",
+		"input": "@article{x,\n  title = {HOTELS AND {TEL} NUMBERS IN STELLA},\n}\n",
+		"items": [
+			{
+				"itemType": "journalArticle",
+				"title": "HOTELS AND ℡ NUMBERS IN STELLA",
+				"creators": [],
+				"itemID": "x",
 				"attachments": [],
 				"tags": [],
 				"notes": [],

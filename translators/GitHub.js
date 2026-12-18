@@ -1,15 +1,15 @@
 {
 	"translatorID": "a7747ba7-42c6-4a22-9415-1dafae6262a9",
+	"translatorType": 4,
 	"label": "GitHub",
 	"creator": "Martin Fenner, Philipp Zumstein",
 	"target": "^https?://(www\\.)?github\\.com/([^/]+/[^/]+|search\\?)",
 	"minVersion": "3.0",
-	"maxVersion": "",
+	"maxVersion": null,
 	"priority": 100,
 	"inRepository": true,
-	"translatorType": 4,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2026-11-25 15:49:04"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /**

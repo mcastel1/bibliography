@@ -9,7 +9,7 @@
 	"priority": 200,
 	"inRepository": true,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2026-06-04 20:45:00"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*
@@ -178,10 +178,17 @@ function scrape(doc, url) {
 		
 		var pdfAttachment = false;
 		
+		// citation_pdf_url can also point to supplementary galleys (e.g. peer review
+		// reports), so prefer the first primary PDF galley when there is one
+		let primaryGalley = doc.querySelector('a.obj_galley_link.pdf');
+		
 		// some journals link to a PDF view page in the header, not the PDF itself
 		for (let i = 0; i < item.attachments.length; i++) {
 			if (item.attachments[i].mimeType == 'application/pdf') {
 				pdfAttachment = true;
+				if (primaryGalley) {
+					item.attachments[i].url = primaryGalley.href;
+				}
 				item.attachments[i].url = item.attachments[i].url.replace('/view/', '/download/');
 			}
 			else if (item.attachments[i].title == 'Snapshot') {

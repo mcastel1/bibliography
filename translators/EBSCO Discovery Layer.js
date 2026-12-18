@@ -9,7 +9,7 @@
 	"priority": 100,
 	"inRepository": true,
 	"browserSupport": "gcsibv",
-	"lastUpdated": "2026-10-01 19:50:00"
+	"lastUpdated": "2026-12-11 17:15:00"
 }
 
 /*
@@ -35,13 +35,16 @@
 	***** END LICENSE BLOCK *****
 */
 
-const itemRegex = /\/c\/([^/]+)(?:\/search)?\/(?:details|viewer\/pdf)\/([^?]+)/;
+const itemRegex = /\/c\/([^/]+)(?:\/search)?\/(?:details|viewer\/pdf)\/([^?/#]+)/;
 function detectWeb(doc, url) {
 	if (itemRegex.test(url)) {
 		if (url.includes("/viewer/pdf")) {
 			return "journalArticle";
 		}
 		Z.monitorDOMChanges(doc.querySelector('#page-container'));
+		if (url.includes('/citation-insights') && getSearchResults(doc, true)) {
+			return "multiple";
+		}
 		let type = text(doc, 'div[class*="article-type"]');
 		if (type) {
 			return getType(type);
@@ -77,6 +80,10 @@ function getSearchResults(doc, checkOnly) {
 	var rows = doc.querySelectorAll('h2.result-item-title > a');
 	if (!rows.length) {
 		rows = doc.querySelectorAll('div[class*="result-item-title"]>a');
+	}
+	if (!rows.length) {
+		// "Cited by" list on Citation Insights tab
+		rows = doc.querySelectorAll('h3[data-auto="nuc-item-title"] > a[href*="/details/"]');
 	}
 	for (let row of rows) {
 		let href = row.href;
